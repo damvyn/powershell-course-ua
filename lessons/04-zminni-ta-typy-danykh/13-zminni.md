@@ -46,7 +46,7 @@ Get-ChildItem $downloads -File
 
 ### 2. Збережемо всі значення для прибирання
 
-Пам’ятаєте умову з уроку 11: файли, більші за 100 МБ, які не змінювали понад пів року? Збережемо обидві межі:
+Пам’ятаєте умову з [уроку 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#3-кілька-умов--and--or--not): файли, більші за 100 МБ, які не змінювали понад пів року? Збережемо обидві межі:
 
 ```powershell
 $minSize = 100MB
@@ -63,7 +63,7 @@ $cutoff
 25 травня 2026 р. 21:30:12
 ```
 
-Тепер довга команда з уроку 11 читається майже як речення:
+Тепер довга команда з [уроку 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#3-кілька-умов--and--or--not) читається майже як речення:
 
 ```powershell
 Get-ChildItem $downloads -File | Where-Object { ($_.Length -gt $minSize) -and ($_.LastWriteTime -lt $cutoff) }
@@ -95,7 +95,7 @@ $bigFiles | Sort-Object Length -Descending | Select-Object -First 3
 ```
 
 > [!IMPORTANT]
-> У змінній зберігаються **об’єкти** (урок 9), а не текст з екрана. Тому в `$bigFiles` у кожного файлу є всі властивості: `Name`, `Length`, `LastWriteTime` тощо. Їх можна сортувати, фільтрувати й рахувати, як у модулі 3.
+> У змінній зберігаються **об’єкти** ([урок 9](../03-obyekty-ta-konveyer/09-use-ye-obyektom.md#1-що-таке-обєкт)), а не текст з екрана. Тому в `$bigFiles` у кожного файлу є всі властивості: `Name`, `Length`, `LastWriteTime` тощо. Їх можна сортувати, фільтрувати й рахувати, як у модулі 3.
 
 > [!NOTE]
 > Змінна — це **знімок** на момент виконання команди. Якщо після цього ви видалите чи завантажите файли, `$bigFiles` про це не дізнається. Щоб оновити, виконайте команду з присвоєнням ще раз.
@@ -106,11 +106,11 @@ $bigFiles | Sort-Object Length -Descending | Select-Object -First 3
 
 | Змінна | Що в ній |
 |---|---|
-| `$HOME` | Ваша домашня папка (урок 4) |
+| `$HOME` | Ваша домашня папка ([урок 4](../01-znayomstvo/04-parametry-ta-psevdonimy.md#4-перемикачі-параметри-без-значення)) |
 | `$PWD` | Поточна папка, у якій ви зараз (те саме, що `Get-Location`) |
-| `$PSVersionTable` | Відомості про версію PowerShell (урок 1) |
-| `$_` | Поточний об’єкт у конвеєрі (урок 11) |
-| `$true`, `$false` | «Так» і «ні» (урок 14) |
+| `$PSVersionTable` | Відомості про версію PowerShell ([урок 1](../01-znayomstvo/01-shcho-take-powershell.md#7-яка-версія-у-мене)) |
+| `$_` | Поточний об’єкт у конвеєрі ([урок 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#1-where-object-і-_)) |
+| `$true`, `$false` | «Так» і «ні» ([урок 14](14-chysla-daty-tak-ni.md#4-так-чи-ні-true-і-false)) |
 | `$null` | «Нічого», порожнє значення |
 
 > [!WARNING]
@@ -220,7 +220,7 @@ $docs = "$HOME\Documents"
 Get-ChildItem $docs -Filter *.docx
 ```
 
-Якщо «Документи» в OneDrive: `$docs = [Environment]::GetFolderPath('MyDocuments')` (урок 5).
+Якщо «Документи» в OneDrive: `$docs = [Environment]::GetFolderPath('MyDocuments')` ([урок 5](../02-faily-ta-papky/05-perekhodymo-papkamy.md#-робочий-стіл-або-документи-не-там)).
 
 </details>
 

@@ -112,7 +112,7 @@ Set-Location ~
 
 ### 3. Що лежить у папці: Get-ChildItem
 
-З уроку 4 ви вже знаєте `Get-ChildItem` (псевдоніми `dir`, `ls`). Результат виглядає так:
+З [уроку 4](../01-znayomstvo/04-parametry-ta-psevdonimy.md#2-шлях-до-папки-як-параметр) ви вже знаєте `Get-ChildItem` (псевдоніми `dir`, `ls`). Результат виглядає так:
 
 ```text
     Directory: C:\Users\Andrii\Documents

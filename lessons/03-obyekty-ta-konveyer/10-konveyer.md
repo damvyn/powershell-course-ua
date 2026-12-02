@@ -152,7 +152,7 @@ Name                    Size
 Get-ChildItem $HOME\Downloads -File | Select-Object Name, Length
 ```
 
-Сумніваєтесь у назві — перевірте через `Get-Member` (урок 9).
+Сумніваєтесь у назві — перевірте через `Get-Member` ([урок 9](09-use-ye-obyektom.md#2-що-всередині-get-member)).
 
 ---
 
@@ -246,7 +246,7 @@ Get-ChildItem $HOME\Desktop -File |
     Copy-Item -Destination $HOME\PS-Kurs -WhatIf
 ```
 
-Якщо все правильно, запустіть те саме без `-WhatIf`. Якщо Робочий стіл в OneDrive, візьміть шлях з `[Environment]::GetFolderPath('Desktop')` (урок 5).
+Якщо все правильно, запустіть те саме без `-WhatIf`. Якщо Робочий стіл в OneDrive, візьміть шлях з `[Environment]::GetFolderPath('Desktop')` ([урок 5](../02-faily-ta-papky/05-perekhodymo-papkamy.md#-робочий-стіл-або-документи-не-там)).
 
 </details>
 
