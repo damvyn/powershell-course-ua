@@ -171,7 +171,7 @@ Get-ChildItem $HOME\Downloads -File | Measure-Object Length -Sum
 Get-ChildItem $HOME\Downloads -File | Sort-Object Length -Descending | Format-Table Name, Length -AutoSize
 ```
 
-Після `Format-Table` можна поставити лише команди `Out-*`. Наприклад, щоб зберегти таблицю в текстовий файл (урок 7):
+Після `Format-Table` можна поставити лише команди `Out-*`. Наприклад, щоб зберегти таблицю в текстовий файл ([урок 7](../02-faily-ta-papky/07-tekstovi-faily.md#4-зберігаємо-результат-команди-у-файл--і-)):
 
 ```powershell
 Get-ChildItem $HOME\Downloads -File | Format-Table Name, Length -AutoSize | Out-File $HOME\PS-Kurs\завантаження.txt

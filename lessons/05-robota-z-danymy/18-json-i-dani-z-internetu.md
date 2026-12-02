@@ -119,11 +119,11 @@ $old = Invoke-RestMethod "https://bank.gov.ua/NBUStatService/v1/statdirectory/ex
 $old.rate
 ```
 
-Змінна `$date` підставилася просто в адресу, бо адреса записана в подвійних лапках (урок 15). Дату ми, як завжди, задали у форматі `yyyy-MM-dd`, а потрібний сайту вигляд отримали через `-Format`.
+Змінна `$date` підставилася просто в адресу, бо адреса записана в подвійних лапках ([урок 15](../04-zminni-ta-typy-danykh/15-ryadky.md#1-подвійні-й-одинарні-лапки)). Дату ми, як завжди, задали у форматі `yyyy-MM-dd`, а потрібний сайту вигляд отримали через `-Format`.
 
 ### 5. Зберігаємо у файл і читаємо назад
 
-Збережемо сьогоднішній курс долара, щоб завтра порівняти. `ConvertTo-Json` перетворює об’єкт на JSON-текст, а `Set-Content` записує його у файл (урок 7):
+Збережемо сьогоднішній курс долара, щоб завтра порівняти. `ConvertTo-Json` перетворює об’єкт на JSON-текст, а `Set-Content` записує його у файл ([урок 7](../02-faily-ta-papky/07-tekstovi-faily.md#1-записуємо-у-файл-set-content)):
 
 ```powershell
 $usd | ConvertTo-Json | Set-Content "$HOME\PS-Kurs\курс.json" -Encoding UTF8
@@ -236,7 +236,7 @@ Invoke-WebRequest "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?
 Cannot convert value "27.11.2026" to type "System.DateTime". Error: "String was not recognized as a valid DateTime."
 ```
 
-**Чому:** як ви пам’ятаєте з уроку 14, `[datetime]"..."` читає дату в порядку місяць.день.рік, а 27-го місяця не буває. Сайт віддає дату як текст у форматі `dd.MM.yyyy`, а не в `yyyy-MM-dd`.
+**Чому:** як ви пам’ятаєте з [уроку 14](../04-zminni-ta-typy-danykh/14-chysla-daty-tak-ni.md#3-дати), `[datetime]"..."` читає дату в порядку місяць.день.рік, а 27-го місяця не буває. Сайт віддає дату як текст у форматі `dd.MM.yyyy`, а не в `yyyy-MM-dd`.
 
 ### ✅ Правильно
 
