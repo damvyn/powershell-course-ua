@@ -1,6 +1,6 @@
 # Урок 6. Створюємо, копіюємо, видаляємо
 
-⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 5](05-perekhodymo-papkamy.md), папка `PS-Kurs` у домашній папці
+⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 5](05-perekhodymo-papkamy.md), [навчальні файли](../navchalni-faily.md)
 
 ## Що ви вмітимете після уроку
 
@@ -16,34 +16,37 @@
 ## Пояснення (~15 хв)
 
 > [!WARNING]
-> Команди цього уроку змінюють і видаляють файли. Виконуйте всі вправи **лише** в папці `PS-Kurs`, яку ви створили в уроці 5. Перед початком перейдіть у неї:
+> Команди цього уроку змінюють і видаляють файли. Виконуйте всі вправи **лише** в папці з [навчальними файлами](../navchalni-faily.md). Перед початком перейдіть у неї:
 > ```powershell
-> Set-Location $HOME\PS-Kurs
+> Set-Location $HOME\PS-Kurs\Lab
 > ```
-> Переконайтеся, що запрошення показує `PS C:\Users\<ім’я>\PS-Kurs>`.
+> Переконайтеся, що запрошення показує `PS C:\Users\<ім’я>\PS-Kurs\Lab>`.
+
+> [!TIP]
+> Зіпсувати тут нічого не страшно: якщо щось видалили чи перемістили не туди, просто [створіть навчальні файли заново](../navchalni-faily.md#повернути-все-як-було).
 
 ### 1. Створюємо: New-Item
 
 Одна команда створює і папки, і файли. Що саме створити, вказує параметр `-ItemType`:
 
 ```powershell
-New-Item -ItemType Directory -Name "Звіти"        # папка
-New-Item -ItemType File -Name "нотатки.txt"       # порожній файл
+New-Item -ItemType Directory -Name "Резерв"          # папка
+New-Item -ItemType File -Name "план-поїздки.txt"     # порожній файл
 ```
 
 ```text
-    Directory: C:\Users\Andrii\PS-Kurs
+    Directory: C:\Users\Andrii\PS-Kurs\Lab
 
 Mode                 LastWriteTime         Length Name
 ----                 -------------         ------ ----
-d-----        03.11.2026     19:50                Звіти
--a----        03.11.2026     19:50              0 нотатки.txt
+d-----        03.11.2026     19:50                Резерв
+-a----        03.11.2026     19:50              0 план-поїздки.txt
 ```
 
 Можна одразу створити кілька вкладених папок, вказавши повний шлях:
 
 ```powershell
-New-Item -ItemType Directory -Path "$HOME\PS-Kurs\Архів\2026\Листопад"
+New-Item -ItemType Directory -Path "$HOME\PS-Kurs\Lab\Архів\2026\Листопад"
 ```
 
 PowerShell сам створить усі папки, яких бракує.
@@ -51,54 +54,51 @@ PowerShell сам створить усі папки, яких бракує.
 > [!TIP]
 > Для папок є коротша команда `mkdir`, знайома з cmd: `mkdir Фото`.
 
-**Підготовка до вправ.** Створіть кілька файлів, з якими працюватимемо далі (кожен рядок — окрема команда):
-
-```powershell
-New-Item -ItemType File -Name "договір.docx"
-New-Item -ItemType File -Name "фото-1.jpg"
-New-Item -ItemType File -Name "фото-2.jpg"
-New-Item -ItemType File -Name "рахунок.pdf"
-```
-
-Відкрийте папку у Провіднику (`ii .`) і переконайтеся, що файли з’явилися.
+Відкрийте папку у Провіднику (`ii .`) і переконайтеся, що папка `Резерв` і файл `план-поїздки.txt` з’явилися поруч з `Downloads`, `Documents` та іншими навчальними папками.
 
 ### 2. Копіюємо: Copy-Item
 
+Скопіюємо договір оренди із «Завантажень» у щойно створену папку `Резерв`:
+
 ```powershell
-Copy-Item -Path "договір.docx" -Destination "Звіти"
+Copy-Item -Path "Downloads\Договір_оренди.pdf" -Destination "Резерв"
 ```
 
-Файл скопіюється в папку `Звіти`. Якщо в `-Destination` вказати нову назву, копія отримає її:
+Файл скопіюється в папку `Резерв`, а оригінал залишиться в `Downloads`. Якщо в `-Destination` вказати нову назву, копія отримає її:
 
 ```powershell
-Copy-Item -Path "договір.docx" -Destination "Звіти\договір-копія.docx"
+Copy-Item -Path "Downloads\Договір_оренди.pdf" -Destination "Резерв\Договір-копія.pdf"
 ```
 
-Копіювати можна одразу кілька файлів за маскою:
+Копіювати можна одразу кілька файлів за маскою. Ця команда скопіює в `Резерв` усі п’ять PDF із «Завантажень»:
 
 ```powershell
-Copy-Item -Path "*.jpg" -Destination "Звіти"
+Copy-Item -Path "Downloads\*.pdf" -Destination "Резерв"
 ```
 
 > [!IMPORTANT]
 > Щоб скопіювати **папку разом із вмістом**, обов’язково додайте `-Recurse`. Без нього PowerShell скопіює лише порожню папку, і жодної помилки не покаже.
 
 ```powershell
-Copy-Item -Path "Звіти" -Destination "Звіти-копія" -Recurse
+Copy-Item -Path "Documents\Звіти" -Destination "Резерв\Звіти" -Recurse
 ```
+
+У `Резерв` з’явиться папка `Звіти` з трьома звітами всередині.
 
 ### 3. Переміщуємо і перейменовуємо: Move-Item, Rename-Item
 
 `Move-Item` — це «вирізати і вставити»:
 
 ```powershell
-Move-Item -Path "рахунок.pdf" -Destination "Звіти"
+Move-Item -Path "Downloads\Рахунок_листопад.pdf" -Destination "Documents"
 ```
+
+Рахунок зник із `Downloads` і з’явився в `Documents`.
 
 `Rename-Item` змінює лише назву. У `-NewName` вказуйте **тільки нову назву**, без шляху:
 
 ```powershell
-Rename-Item -Path "нотатки.txt" -NewName "план-поїздки.txt"
+Rename-Item -Path "план-поїздки.txt" -NewName "маршрут.txt"
 ```
 
 ### 4. Видаляємо: Remove-Item
@@ -110,39 +110,43 @@ Rename-Item -Path "нотатки.txt" -NewName "план-поїздки.txt"
 
 **Спробуйте самі:**
 
-1. Перевірте, що буде видалено:
+1. У «Завантаженнях» лежать старі скріншоти `screenshot_1.png` і `screenshot_2.png`. Перевірте, що буде видалено:
 
 ```powershell
-Remove-Item -Path "фото-*.jpg" -WhatIf
+Remove-Item -Path "Downloads\screenshot_*.png" -WhatIf
 ```
 
 ```text
-What if: Performing the operation "Remove File" on target "C:\Users\Andrii\PS-Kurs\фото-1.jpg".
-What if: Performing the operation "Remove File" on target "C:\Users\Andrii\PS-Kurs\фото-2.jpg".
+What if: Performing the operation "Remove File" on target "C:\Users\Andrii\PS-Kurs\Lab\Downloads\screenshot_1.png".
+What if: Performing the operation "Remove File" on target "C:\Users\Andrii\PS-Kurs\Lab\Downloads\screenshot_2.png".
 ```
 
 2. Видаляються саме ті файли, які ви очікували? Тоді запустіть команду без `-WhatIf`:
 
 ```powershell
-Remove-Item -Path "фото-*.jpg"
+Remove-Item -Path "Downloads\screenshot_*.png"
 ```
 
 Папку з усім вмістом видаляють з `-Recurse`:
 
 ```powershell
-Remove-Item -Path "Звіти-копія" -Recurse -WhatIf
+Remove-Item -Path "Архів" -Recurse -WhatIf
 ```
 
 ### 5. Резервна копія в архів: Compress-Archive
 
+Тепер те, з чого почалася ситуація: резервна копія документів. Стиснемо навчальну папку `Documents` разом з усіма вкладеними папками в один архів:
+
 ```powershell
-Compress-Archive -Path "$HOME\PS-Kurs\Звіти" -DestinationPath "$HOME\PS-Kurs\Звіти.zip"
+Compress-Archive -Path "$HOME\PS-Kurs\Lab\Documents" -DestinationPath "$HOME\PS-Kurs\Документи-резерв.zip"
 ```
+
+Архів з’явиться в `PS-Kurs`, поруч із папкою `Lab`. Відкрийте його у Провіднику (`ii ..\Документи-резерв.zip`, пам’ятаєте [`..` з уроку 5](05-perekhodymo-papkamy.md#1-що-таке-шлях)?): усередині папка `Documents` з усіма звітами, рецептами й нотатками. Такий архів можна скопіювати на флешку або надіслати поштою.
 
 Розпакувати архів можна так:
 
 ```powershell
-Expand-Archive -Path "$HOME\PS-Kurs\Звіти.zip" -DestinationPath "$HOME\PS-Kurs\Розпаковано"
+Expand-Archive -Path "$HOME\PS-Kurs\Документи-резерв.zip" -DestinationPath "$HOME\PS-Kurs\Розпаковано"
 ```
 
 > [!NOTE]
@@ -153,7 +157,7 @@ Expand-Archive -Path "$HOME\PS-Kurs\Звіти.zip" -DestinationPath "$HOME\PS-K
 ### ❌ Скопіювали папку без вмісту
 
 ```powershell
-Copy-Item -Path "Звіти" -Destination "Звіти-2"
+Copy-Item -Path "Documents\Звіти" -Destination "Звіти-2"
 ```
 
 **Що сталося:** з’явилася папка `Звіти-2`, але вона порожня. Помилки немає.
@@ -166,7 +170,7 @@ Copy-Item -Path "Звіти" -Destination "Звіти-2"
 
 ```powershell
 Remove-Item -Path "Звіти-2"
-Copy-Item -Path "Звіти" -Destination "Звіти-2" -Recurse
+Copy-Item -Path "Documents\Звіти" -Destination "Звіти-2" -Recurse
 ```
 
 > [!NOTE]
@@ -177,21 +181,21 @@ Copy-Item -Path "Звіти" -Destination "Звіти-2" -Recurse
 ### ❌ Копіюємо файл у папку, якої ще немає
 
 ```powershell
-Copy-Item -Path "договір.docx" -Destination "Резерв"
+Copy-Item -Path "Downloads\Резюме.docx" -Destination "Флешка"
 ```
 
-**Що сталося:** замість папки `Резерв` з’явився **файл** `Резерв` без розширення. Відкрити його двічі клацнувши не вийде.
+**Що сталося:** замість папки `Флешка` з’явився **файл** `Флешка` без розширення. Відкрити його двічі клацнувши не вийде.
 
-**Чому:** папки `Резерв` не існувало, тому PowerShell зрозумів `Резерв` як нову назву для копії файлу.
+**Чому:** папки `Флешка` не існувало, тому PowerShell зрозумів `Флешка` як нову назву для копії файлу.
 
 ### ✅ Правильно
 
 Спочатку створіть папку, потім копіюйте:
 
 ```powershell
-Remove-Item -Path "Резерв"                       # видаляємо помилковий файл
-New-Item -ItemType Directory -Name "Резерв"
-Copy-Item -Path "договір.docx" -Destination "Резерв"
+Remove-Item -Path "Флешка"                       # видаляємо помилковий файл
+New-Item -ItemType Directory -Name "Флешка"
+Copy-Item -Path "Downloads\Резюме.docx" -Destination "Флешка"
 ```
 
 ---
@@ -199,12 +203,12 @@ Copy-Item -Path "договір.docx" -Destination "Резерв"
 ### ❌ Видалення папки без -Recurse
 
 ```powershell
-Remove-Item -Path "Звіти"
+Remove-Item -Path "Резерв"
 ```
 
 ```text
 Confirm
-The item at C:\Users\Andrii\PS-Kurs\Звіти has children and the Recurse parameter was not
+The item at C:\Users\Andrii\PS-Kurs\Lab\Резерв has children and the Recurse parameter was not
 specified. If you continue, all children will be removed with the item. Are you sure you
 want to continue?
 [Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"):
@@ -214,14 +218,14 @@ want to continue?
 
 ### ✅ Правильно
 
-Натисніть **N**, якщо не впевнені. Перевірте вміст (`Get-ChildItem Звіти`) і, якщо його справді треба видалити, запустіть `Remove-Item -Path "Звіти" -Recurse -WhatIf`, а потім без `-WhatIf`.
+Натисніть **N**, якщо не впевнені. Перевірте вміст (`Get-ChildItem Резерв`) і, якщо його справді треба видалити, запустіть `Remove-Item -Path "Резерв" -Recurse -WhatIf`, а потім без `-WhatIf`.
 
 ---
 
 ### ❌ Шлях у новій назві
 
 ```powershell
-Rename-Item -Path "план-поїздки.txt" -NewName "Звіти\план.txt"
+Rename-Item -Path "маршрут.txt" -NewName "Резерв\маршрут.txt"
 ```
 
 ```text
@@ -235,17 +239,17 @@ Rename-Item : Cannot rename the specified target, because it represents a path o
 Щоб перенести й одночасно перейменувати, використовуйте `Move-Item`:
 
 ```powershell
-Move-Item -Path "план-поїздки.txt" -Destination "Звіти\план.txt"
+Move-Item -Path "маршрут.txt" -Destination "Резерв\маршрут.txt"
 ```
 
 ---
 
 ### ❌ Квадратні дужки в назві файлу
 
-Створіть файл `Звіт [2026].docx` вручну у Провіднику, а потім спробуйте його скопіювати:
+Створіть у папці `Lab` файл `Звіт [2026].docx` вручну у Провіднику, а потім спробуйте його скопіювати:
 
 ```powershell
-Copy-Item -Path "Звіт [2026].docx" -Destination "Звіти"
+Copy-Item -Path "Звіт [2026].docx" -Destination "Флешка"
 ```
 
 **Що сталося:** нічого. Файл не скопіювався, помилки немає.
@@ -257,7 +261,7 @@ Copy-Item -Path "Звіт [2026].docx" -Destination "Звіти"
 Використовуйте параметр `-LiteralPath`: він сприймає назву буквально, без підстановок.
 
 ```powershell
-Copy-Item -LiteralPath "Звіт [2026].docx" -Destination "Звіти"
+Copy-Item -LiteralPath "Звіт [2026].docx" -Destination "Флешка"
 ```
 
 ## Підсумок
@@ -295,7 +299,7 @@ Copy-Item -LiteralPath "Звіт [2026].docx" -Destination "Звіти"
 
 ## Практика (~10 хв)
 
-Усі завдання виконуйте в папці `PS-Kurs`.
+Усі завдання виконуйте в папці `PS-Kurs\Lab` (`Set-Location $HOME\PS-Kurs\Lab`).
 
 **Завдання 1** (легке). Створіть структуру папок `Подорожі\2026\Карпати` однією командою і перевірте результат у Провіднику.
 
@@ -303,13 +307,13 @@ Copy-Item -LiteralPath "Звіт [2026].docx" -Destination "Звіти"
 <summary>Розв’язок</summary>
 
 ```powershell
-New-Item -ItemType Directory -Path "$HOME\PS-Kurs\Подорожі\2026\Карпати"
-ii "$HOME\PS-Kurs\Подорожі"
+New-Item -ItemType Directory -Path "$HOME\PS-Kurs\Lab\Подорожі\2026\Карпати"
+ii "$HOME\PS-Kurs\Lab\Подорожі"
 ```
 
 </details>
 
-**Завдання 2.** Створіть файли `маршрут.txt` і `квитки.pdf` у папці `PS-Kurs`, а потім перенесіть **обидва** однією командою в папку `Подорожі\2026\Карпати`.
+**Завдання 2.** На «робочому столі» (`Desktop`) лежать `Квитки.pdf` і `Список справ.txt`. Перенесіть **обидва** однією командою в папку `Подорожі\2026\Карпати`. Потім скопіюйте туди ж усі фото з `Pictures\Карпати`.
 
 <details>
 <summary>Підказка</summary>
@@ -322,9 +326,9 @@ ii "$HOME\PS-Kurs\Подорожі"
 <summary>Розв’язок</summary>
 
 ```powershell
-New-Item -ItemType File -Name "маршрут.txt"
-New-Item -ItemType File -Name "квитки.pdf"
-Move-Item -Path "маршрут.txt", "квитки.pdf" -Destination "Подорожі\2026\Карпати"
+Move-Item -Path "Desktop\Квитки.pdf", "Desktop\Список справ.txt" -Destination "Подорожі\2026\Карпати"
+Copy-Item -Path "Pictures\Карпати\*.jpg" -Destination "Подорожі\2026\Карпати"
+Get-ChildItem "Подорожі\2026\Карпати"           # 5 файлів: 3 фото, квитки і список
 ```
 
 </details>

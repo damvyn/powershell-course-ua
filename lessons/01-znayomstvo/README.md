@@ -89,18 +89,17 @@ Get-Clipboard
 
 </details>
 
-**Завдання 4.** Покажіть усі файли `.docx` у папці «Документи» разом із вкладеними папками. Потім напишіть ту саму команду через псевдонім `dir`. *([урок 4](04-parametry-ta-psevdonimy.md#7-псевдоніми-короткі-назви-команд))*
-
-> [!NOTE]
-> Якщо у вас увімкнено OneDrive, «Документи» можуть бути в `$HOME\OneDrive\Documents`. Тоді вкажіть цей шлях.
+**Завдання 4.** Покажіть усі файли `.xlsx` у навчальній папці `Lab\Downloads`. Потім напишіть ту саму команду через псевдонім `dir`. *([урок 4](04-parametry-ta-psevdonimy.md#7-псевдоніми-короткі-назви-команд))*
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-ChildItem -Path $HOME\Documents -Filter *.docx -Recurse
-dir $HOME\Documents -Filter *.docx -Recurse
+Get-ChildItem -Path $HOME\PS-Kurs\Lab\Downloads -Filter *.xlsx
+dir $HOME\PS-Kurs\Lab\Downloads -Filter *.xlsx
 ```
+
+Має бути два файли: `Бюджет.xlsx` і `Звіт_2025.xlsx`.
 
 </details>
 

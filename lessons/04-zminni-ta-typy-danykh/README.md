@@ -44,16 +44,25 @@
 
 ### Практичні завдання
 
-**Завдання 1.** Збережіть у змінну `$pdfs` усі PDF-файли з «Завантажень», а потім окремими командами виведіть їх кількість і загальний розмір у МБ, округлений до цілого. *([уроки 13](13-zminni.md#3-змінна-зберігає-результат-команди) і [14](14-chysla-daty-tak-ni.md#2-округлення))*
+Завдання з файлами виконуйте на [навчальних файлах](../navchalni-faily.md). Якщо ви їх змінювали, [створіть їх заново](../navchalni-faily.md#повернути-все-як-було).
+
+**Завдання 1.** Збережіть у змінну `$pdfs` усі PDF-файли з навчальних «Завантажень», а потім окремими командами виведіть їх кількість і загальний розмір у МБ, округлений до цілого. *([уроки 13](13-zminni.md#3-змінна-зберігає-результат-команди) і [14](14-chysla-daty-tak-ni.md#2-округлення))*
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-$pdfs = Get-ChildItem "$HOME\Downloads" -Filter *.pdf
+$pdfs = Get-ChildItem "$HOME\PS-Kurs\Lab\Downloads" -Filter *.pdf
 $pdfs.Count
 [math]::Round(($pdfs | Measure-Object Length -Sum).Sum / 1MB)
 ```
+
+```text
+5
+5
+```
+
+П’ять PDF разом займають близько 5 МБ, з них 4 МБ — інструкція до пральної машини.
 
 </details>
 
@@ -85,34 +94,43 @@ New-Item -ItemType File -Path "$HOME\PS-Kurs\$fileName"
 
 </details>
 
-**Завдання 4.** У папці `$HOME\PS-Kurs\Фото` (з [уроку 15](15-ryadky.md#5-перейменовуємо-всі-фото-однією-командою)) замініть у назвах усіх `.jpg` пробіли на підкреслення. Щоб було що перейменовувати, спершу створіть файл `Фото з моря 1.jpg`. Перевірте з `-WhatIf`. *([урок 15](15-ryadky.md#методи-прості-й-буквальні))*
+**Завдання 4.** У навчальній папці `Pictures\Море 2025` замініть у назвах усіх `.jpg` пробіли на підкреслення. Перевірте з `-WhatIf`. *([урок 15](15-ryadky.md#методи-прості-й-буквальні))*
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-New-Item -ItemType File -Path "$HOME\PS-Kurs\Фото\Фото з моря 1.jpg"
-Get-ChildItem "$HOME\PS-Kurs\Фото" -Filter "* *.jpg" |
+Get-ChildItem "$HOME\PS-Kurs\Lab\Pictures\Море 2025" -Filter "* *.jpg" |
     Rename-Item -NewName { $_.Name.Replace(" ", "_") } -WhatIf
 ```
+
+`-WhatIf` має показати дві нові назви: `Фото_з_моря_1.jpg` і `Фото_з_моря_2.jpg`.
 
 Фільтр `"* *.jpg"` (з пробілом посередині) відбирає лише файли, у назві яких є пробіл. Без нього `Rename-Item` спробує «перейменувати» й решту файлів на ту саму назву і повідомить про помилку.
 
 </details>
 
-**Завдання 5.** Створіть список з трьох розширень (`.jpg`, `.png`, `.mp4`) і за його допомогою порахуйте, скільки таких файлів у папці «Зображення» разом із вкладеними. Результат оформіть як `[PSCustomObject]` з властивостями `Types` (розширення через кому одним рядком) і `Files`. *([уроки 15](15-ryadky.md#оператори-гнучкіші) і [16](16-spysky-ta-tablytsi.md#4-власний-обєкт-pscustomobject))*
+**Завдання 5.** Створіть список з трьох розширень (`.jpg`, `.png`, `.mp4`) і за його допомогою порахуйте, скільки таких файлів у навчальній папці `Pictures` разом із вкладеними. Результат оформіть як `[PSCustomObject]` з властивостями `Types` (розширення через кому одним рядком) і `Files`. *([уроки 15](15-ryadky.md#оператори-гнучкіші) і [16](16-spysky-ta-tablytsi.md#4-власний-обєкт-pscustomobject))*
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
 $types = ".jpg", ".png", ".mp4"
-$media = Get-ChildItem "$HOME\Pictures" -File -Recurse | Where-Object { $_.Extension -in $types }
+$media = Get-ChildItem "$HOME\PS-Kurs\Lab\Pictures" -File -Recurse | Where-Object { $_.Extension -in $types }
 [PSCustomObject]@{
     Types = $types -join ", "
     Files = $media.Count
 }
 ```
+
+```text
+Types            Files
+-----            -----
+.jpg, .png, .mp4     8
+```
+
+П’ять фото `.jpg` і три картинки `.png`. Відео `.mp4` у `Pictures` немає: навчальне відео лежить у `Videos`.
 
 </details>
 

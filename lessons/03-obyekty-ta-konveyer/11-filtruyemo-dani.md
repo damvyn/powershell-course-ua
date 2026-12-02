@@ -1,6 +1,6 @@
 # Урок 11. Фільтруємо дані
 
-⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 10](10-konveyer.md)
+⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 10](10-konveyer.md), [навчальні файли](../navchalni-faily.md)
 
 ## Що ви вмітимете після уроку
 
@@ -11,22 +11,30 @@
 
 ## Ситуація з життя
 
-У «Завантаженнях» роками збираються інсталятори й архіви. Хочеться знайти файли, **більші за 100 МБ**, яких ви **не відкривали понад пів року**. Сортування з [уроку 10](10-konveyer.md#2-сортуємо-sort-object) тут не допоможе: потрібен фільтр за двома умовами одночасно.
+У «Завантаженнях» роками збираються інсталятори й архіви. Хочеться знайти файли, **більші за 20 МБ**, яких ви **не відкривали понад пів року**. Сортування з [уроку 10](10-konveyer.md#2-сортуємо-sort-object) тут не допоможе: потрібен фільтр за двома умовами одночасно.
 
 ## Пояснення (~15 хв)
 
+Як і в [уроці 10](10-konveyer.md#пояснення-15-хв), працюємо в навчальній папці, де `Downloads` — навчальні «Завантаження»:
+
+```powershell
+Set-Location $HOME\PS-Kurs\Lab
+```
+
+Приклади нижче показують результати для навчальних файлів, створених **сьогодні**. Якщо ви створили їх кілька днів тому, умови з датами можуть дати трохи інший список: просто [створіть файли заново](../navchalni-faily.md#повернути-все-як-було).
+
 ### 1. Where-Object і `$_`
 
-Почнемо з першої умови нашого завдання: файли, більші за 100 МБ.
+Почнемо з першої умови нашого завдання: файли, більші за 20 МБ.
 
 > [!IMPORTANT]
 > У PowerShell для порівняння **не використовують** звичні знаки `=`, `>` і `<`. Замість них пишуть оператори з дефісом: `-eq`, `-gt`, `-lt`. Знак `=` означає «присвоїти значення», а `>` — «записати у файл» ([урок 7](../02-faily-ta-papky/07-tekstovi-faily.md#4-зберігаємо-результат-команди-у-файл--і-)). Що буде, якщо їх переплутати, дивіться в «Типових помилках».
 
 > [!TIP]
-> PowerShell розуміє скорочення розмірів: `1KB`, `100MB`, `2GB`. Пишіть їх **без пробілу**. `100MB` — це 104 857 600 байтів, рахувати самому не треба.
+> PowerShell розуміє скорочення розмірів: `1KB`, `20MB`, `2GB`. Пишіть їх **без пробілу**. `20MB` — це 20 971 520 байтів, рахувати самому не треба.
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Length -gt 100MB }
+Get-ChildItem Downloads -File | Where-Object { $_.Length -gt 20MB }
 ```
 
 Що тут відбувається:
@@ -37,24 +45,37 @@ Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Length -gt 100MB }
 4. Для цього файлу `Where-Object` виконує умову у фігурних дужках. Якщо вона правдива (`True`), файл іде далі конвеєром. Якщо хибна (`False`), файл відкидається.
 5. Потім надходить наступний файл, `$_` тепер означає вже його, і все повторюється, доки файли не закінчаться.
 
-Наприклад, у «Завантаженнях» три файли:
+Ось як це виглядає для трьох навчальних файлів:
 
-| Файл, що надійшов у `$_` | `$_.Length` | `$_.Length -gt 100MB` | Результат |
+| Файл, що надійшов у `$_` | `$_.Length` | `$_.Length -gt 20MB` | Результат |
 |---|---|---|---|
-| `договір.pdf` | 245 760 (240 КБ) | `False` | відкинуто |
-| `Setup_Office.exe` | 412 876 544 (394 МБ) | `True` | пропущено далі |
-| `фото.jpg` | 3 145 728 (3 МБ) | `False` | відкинуто |
+| `Договір_оренди.pdf` | 839 680 (820 КБ) | `False` | відкинуто |
+| `Windows11.iso` | 41 943 040 (40 МБ) | `True` | пропущено далі |
+| `мем.jpg` | 307 200 (300 КБ) | `False` | відкинуто |
 
-На екран потрапить лише `Setup_Office.exe`.
+З цих трьох на екран потрапить лише `Windows11.iso`. А всього у навчальних «Завантаженнях» більших за 20 МБ файлів шість:
+
+```text
+    Directory: C:\Users\Andrii\PS-Kurs\Lab\Downloads
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        12.07.2025     12:30       26214400 printer_driver.exe
+-a----        20.10.2025     12:30       41943040 Windows11.iso
+-a----        24.12.2024     12:30       23068672 Архів_документів_2023.zip
+-a----        19.03.2026     12:30       31457280 Відео_з_відпустки.mp4
+-a----        30.09.2025     12:30       29360128 Музика.zip
+-a----        27.07.2026     12:30       52428800 Фото_з_весілля.zip
+```
 
 Як читати запис:
 
 - `{ ... }` — фігурні дужки, у яких записана умова;
 - `$_` — поточний об’єкт (тут — файл), який `Where-Object` отримав від попередньої команди. `$_.Length` — його розмір;
 - `-gt` — оператор «більше» (**g**reater **t**han);
-- `100MB` — 100 мегабайтів.
+- `20MB` — 20 мегабайтів.
 
-Разом: «пропусти файл, якщо його розмір більший за 100 МБ».
+Разом: «пропусти файл, якщо його розмір більший за 20 МБ».
 
 ### 2. Оператори порівняння
 
@@ -62,7 +83,7 @@ Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Length -gt 100MB }
 |---|---|---|---|
 | `-eq` | дорівнює | **eq**ual | `$_.Extension -eq ".pdf"` |
 | `-ne` | не дорівнює | **n**ot **e**qual | `$_.Extension -ne ".tmp"` |
-| `-gt` | більше | **g**reater **t**han | `$_.Length -gt 100MB` |
+| `-gt` | більше | **g**reater **t**han | `$_.Length -gt 20MB` |
 | `-ge` | більше або дорівнює | **g**reater or **e**qual | `$_.Length -ge 1GB` |
 | `-lt` | менше | **l**ess **t**han | `$_.LastWriteTime -lt (Get-Date).AddMonths(-6)` |
 | `-le` | менше або дорівнює | **l**ess or **e**qual | `$_.Length -le 1KB` |
@@ -74,7 +95,7 @@ Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Length -gt 100MB }
 Тепер друга умова нашого завдання: файли, які не змінювали понад пів року. `(Get-Date).AddMonths(-6)` — це дата пів року тому ([урок 9](09-use-ye-obyektom.md#4-виконуємо-дію-методи)), а `-lt` («менше») для дат означає «раніше»:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.LastWriteTime -lt (Get-Date).AddMonths(-6) }
+Get-ChildItem Downloads -File | Where-Object { $_.LastWriteTime -lt (Get-Date).AddMonths(-6) }
 ```
 
 > [!NOTE]
@@ -82,27 +103,29 @@ Get-ChildItem $HOME\Downloads -File | Where-Object { $_.LastWriteTime -lt (Get-D
 
 **Спробуйте самі:**
 
-1. Порівняйте обидві дати для своїх файлів у «Завантаженнях»:
+1. Порівняйте обидві дати для перших трьох навчальних файлів:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Select-Object Name, LastWriteTime, LastAccessTime
+Get-ChildItem Downloads -File | Select-Object -First 3 -Property Name, LastWriteTime, LastAccessTime
 ```
 
 ```text
-Name                         LastWriteTime        LastAccessTime
-----                         -------------        --------------
-ChromeSetup.exe              14.03.2025 09:12:40  14.03.2025 09:12:41
-Setup_Office.exe             15.06.2026 10:11:02  15.06.2026 10:11:05
-відео-з-весілля.mp4          03.09.2026 21:05:44  03.09.2026 21:05:44
+Name               LastWriteTime       LastAccessTime
+----               -------------       --------------
+player_setup.exe   04.11.2026 12:30:02 24.11.2026 12:30:01
+printer_driver.exe 12.07.2025 12:30:02 24.11.2026 12:30:01
+screenshot_1.png   16.11.2026 12:30:02 24.11.2026 12:30:01
 ```
 
-Відкрийте будь-який із цих файлів (наприклад, PDF або фото), закрийте його і виконайте команду ще раз. Найімовірніше, `LastAccessTime` не зміниться: саме тому фільтрувати за нею ненадійно.
+Жоден із цих файлів ви не відкривали, а `LastAccessTime` в усіх — день, коли ви створили навчальні файли. Зі справжніми файлами буває й навпаки: файл відкривали вчора, а дата не оновилася. Саме тому фільтрувати за `LastAccessTime` ненадійно.
 
 2. Тепер навпаки: знайдіть файли, які з’явилися в «Завантаженнях» за останні 7 днів. Це все, що ви завантажили цього тижня:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-7) }
+Get-ChildItem Downloads -File | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-7) }
 ```
+
+У навчальних «Завантаженнях» таких файлів чотири: `screenshot_2.png`, `Довідка_з_роботи.pdf`, `мем.jpg` і `Рахунок_листопад.pdf`.
 
 `-gt` («більше») для дат означає «пізніше».
 
@@ -117,10 +140,22 @@ Get-ChildItem $HOME\Downloads -File | Where-Object { $_.LastWriteTime -gt (Get-D
 Тепер з’єднаємо обидві умови із завдання на початку уроку — файли великі **і** давні:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File |
-    Where-Object { ($_.Length -gt 100MB) -and ($_.LastWriteTime -lt (Get-Date).AddMonths(-6)) } |
+Get-ChildItem Downloads -File |
+    Where-Object { ($_.Length -gt 20MB) -and ($_.LastWriteTime -lt (Get-Date).AddMonths(-6)) } |
     Select-Object Name, Length, LastWriteTime
 ```
+
+```text
+Name                        Length LastWriteTime
+----                        ------ -------------
+printer_driver.exe        26214400 12.07.2025 12:30:02
+Windows11.iso             41943040 20.10.2025 12:30:02
+Архів_документів_2023.zip 23068672 24.12.2024 12:30:02
+Відео_з_відпустки.mp4     31457280 19.03.2026 12:30:02
+Музика.zip                29360128 30.09.2025 12:30:02
+```
+
+З шести великих файлів залишилося п’ять: `Фото_з_весілля.zip` завантажено лише чотири місяці тому, тому він не пройшов другу умову. Ці п’ять файлів разом займають 145 МБ.
 
 > [!TIP]
 > Круглі дужки навколо кожної умови не обов’язкові: без них команда спрацює так само. Але вони значно полегшують читання довгих виразів: одразу видно, де закінчується одна умова й починається інша. У курсі ми завжди братимемо умови в дужки.
@@ -128,18 +163,20 @@ Get-ChildItem $HOME\Downloads -File |
 А щоб побачити серед «Завантажень» лише інсталятори **або** архіви:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { ($_.Extension -eq ".exe") -or ($_.Extension -eq ".zip") }
+Get-ChildItem Downloads -File | Where-Object { ($_.Extension -eq ".exe") -or ($_.Extension -eq ".zip") }
 ```
+
+Результат: два інсталятори `.exe` і три архіви `.zip`.
 
 ### 4. Коротший запис
 
 Для простої умови з однією властивістю можна обійтися без `{ }` і `$_`:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object Length -gt 100MB
+Get-ChildItem Downloads -File | Where-Object Length -gt 20MB
 ```
 
-Це те саме, що `Where-Object { $_.Length -gt 100MB }`. Але для кількох умов (`-and`, `-or`) або для обчислень на кшталт `(Get-Date).AddMonths(-6)` потрібен повний запис з фігурними дужками.
+Це те саме, що `Where-Object { $_.Length -gt 20MB }`. Але для кількох умов (`-and`, `-or`) або для обчислень на кшталт `(Get-Date).AddMonths(-6)` потрібен повний запис з фігурними дужками.
 
 > [!TIP]
 > Якщо команда має власний фільтр, використовуйте спершу його: він працює швидше. Наприклад, `Get-ChildItem -Filter *.pdf` швидше, ніж `Get-ChildItem | Where-Object { $_.Extension -eq ".pdf" }`, особливо у великих папках.
@@ -152,18 +189,18 @@ Get-ChildItem $HOME\Downloads -File | Where-Object Length -gt 100MB
 ### ❌ `>` замість `-gt`
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Length > 100MB }
+Get-ChildItem Downloads -File | Where-Object { $_.Length > 20MB }
 ```
 
-**Що сталося:** команда нічого не вивела, а в поточній папці з’явився файл з назвою `100MB`.
+**Що сталося:** команда нічого не вивела, а в поточній папці з’явився файл з назвою `20MB`.
 
-**Чому:** `>` — це не «більше», а перенаправлення у файл ([урок 7](../02-faily-ta-papky/07-tekstovi-faily.md#4-зберігаємо-результат-команди-у-файл--і-)). PowerShell записав розмір кожного файлу у файл `100MB`, а умова завжди виявлялася «порожньою», тому жоден файл фільтр не пройшов.
+**Чому:** `>` — це не «більше», а перенаправлення у файл ([урок 7](../02-faily-ta-papky/07-tekstovi-faily.md#4-зберігаємо-результат-команди-у-файл--і-)). PowerShell записав розмір кожного файлу у файл `20MB`, а умова завжди виявлялася «порожньою», тому жоден файл фільтр не пройшов.
 
 ### ✅ Правильно
 
 ```powershell
-Remove-Item .\100MB                       # прибираємо випадковий файл
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Length -gt 100MB }
+Remove-Item .\20MB                        # прибираємо випадковий файл
+Get-ChildItem Downloads -File | Where-Object { $_.Length -gt 20MB }
 ```
 
 ---
@@ -171,7 +208,7 @@ Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Length -gt 100MB }
 ### ❌ `=` замість `-eq`
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Extension = ".zip" }
+Get-ChildItem Downloads -File | Where-Object { $_.Extension = ".zip" }
 ```
 
 ```text
@@ -183,7 +220,7 @@ Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Extension = ".zip" }
 ### ✅ Правильно
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Extension -eq ".zip" }
+Get-ChildItem Downloads -File | Where-Object { $_.Extension -eq ".zip" }
 ```
 
 ---
@@ -191,7 +228,7 @@ Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Extension -eq ".zip" }
 ### ❌ `-like` без зірочок
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Name -like ".zip" }
+Get-ChildItem Downloads -File | Where-Object { $_.Name -like ".zip" }
 ```
 
 **Що сталося:** порожній результат, хоча ZIP-архіви в «Завантаженнях» є.
@@ -201,7 +238,7 @@ Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Name -like ".zip" }
 ### ✅ Правильно
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Name -like "*.zip" }
+Get-ChildItem Downloads -File | Where-Object { $_.Name -like "*.zip" }
 ```
 
 ---
@@ -209,18 +246,18 @@ Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Name -like "*.zip" }
 ### ❌ Пробіл у розмірі
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Length -gt 100 MB }
+Get-ChildItem Downloads -File | Where-Object { $_.Length -gt 20 MB }
 ```
 
 ```text
 Unexpected token 'MB' in expression or statement.
 ```
 
-**Чому:** `100 MB` з пробілом — це число `100` і незрозуміле слово `MB`.
+**Чому:** `20 MB` з пробілом — це число `20` і незрозуміле слово `MB`.
 
 ### ✅ Правильно
 
-Пишіть разом: `100MB`.
+Пишіть разом: `20MB`.
 
 ## Підсумок
 
@@ -231,9 +268,9 @@ Unexpected token 'MB' in expression or statement.
 | Порівняння | `-eq -ne -gt -ge -lt -le` |
 | Пошук за маскою | `-like "*текст*"` |
 | Кілька умов | `-and`, `-or`, `-not` |
-| Розміри | `1KB`, `100MB`, `2GB` (без пробілу) |
+| Розміри | `1KB`, `20MB`, `2GB` (без пробілу) |
 | Дата в минулому | `(Get-Date).AddMonths(-6)` |
-| Короткий запис | `Where-Object Length -gt 100MB` |
+| Короткий запис | `Where-Object Length -gt 20MB` |
 
 ## Перевір себе (~5 хв)
 
@@ -256,44 +293,57 @@ Unexpected token 'MB' in expression or statement.
 
 ## Практика (~10 хв)
 
-**Завдання 1** (легке). Знайдіть у «Завантаженнях» усі ZIP-архіви за допомогою `Where-Object`. Спробуйте і повний, і короткий запис.
+Усі завдання виконуйте в навчальній папці (`Set-Location $HOME\PS-Kurs\Lab`).
+
+**Завдання 1** (легке). Знайдіть у навчальних «Завантаженнях» усі ZIP-архіви за допомогою `Where-Object`. Спробуйте і повний, і короткий запис.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Where-Object { $_.Extension -eq ".zip" }
-Get-ChildItem $HOME\Downloads -File | Where-Object Extension -eq .zip
+Get-ChildItem Downloads -File | Where-Object { $_.Extension -eq ".zip" }
+Get-ChildItem Downloads -File | Where-Object Extension -eq .zip
 ```
+
+Обидві команди мають знайти три архіви.
 
 </details>
 
-**Завдання 2.** Знайдіть у папці «Зображення» (разом із вкладеними папками) усі фото `.jpg`, які більші за 5 МБ. Виведіть лише назву й розмір, від найбільшого до найменшого.
+**Завдання 2.** Знайдіть у навчальній папці `Pictures` (разом із вкладеними папками) усі фото `.jpg`, які більші за 4 МБ. Виведіть лише назву й розмір, від найбільшого до найменшого.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-ChildItem $HOME\Pictures -Filter *.jpg -Recurse |
-    Where-Object { $_.Length -gt 5MB } |
+Get-ChildItem Pictures -Filter *.jpg -Recurse |
+    Where-Object { $_.Length -gt 4MB } |
     Sort-Object Length -Descending |
     Select-Object Name, Length
+```
+
+```text
+Name                     Length
+----                     ------
+IMG_20260713_091544.jpg 5222400
+IMG_20260712_183455.jpg 4403200
 ```
 
 Фільтр за розширенням тут зроблено параметром `-Filter`: так швидше, ніж через `Where-Object`.
 
 </details>
 
-**Завдання 3** ⭐. Знайдіть у «Завантаженнях» інсталятори (`.exe` і `.msi`), старші за 3 місяці, і перевірте з `-WhatIf`, що їх можна видалити. Самі файли не видаляйте, якщо не впевнені.
+**Завдання 3** ⭐. Знайдіть у навчальних «Завантаженнях» інсталятори (`.exe` і `.msi`), старші за 3 місяці, і перевірте з `-WhatIf`, що їх можна видалити. Самі файли не видаляйте, якщо не впевнені.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File |
+Get-ChildItem Downloads -File |
     Where-Object { (($_.Extension -eq ".exe") -or ($_.Extension -eq ".msi")) -and ($_.LastWriteTime -lt (Get-Date).AddMonths(-3)) } |
     Remove-Item -WhatIf
 ```
+
+`-WhatIf` має показати лише `printer_driver.exe`: `player_setup.exe` завантажено менше місяця тому.
 
 Зовнішні дужки навколо пари з `-or` одразу показують задум: «(`.exe` **або** `.msi`) **і** старший за 3 місяці». Без них PowerShell виконує `-and` і `-or` просто зліва направо, і в довшій умові легко помилитися, що з чим поєднано.
 

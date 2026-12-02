@@ -11,24 +11,35 @@
 
 ## Ситуація з життя
 
-Ви переходите на новий ноутбук і треба перенести важливі папки: «Документи», «Робочий стіл», «Зображення». Хочеться мати їх **списком**, щоб одна команда перевірила, чи всі існують, і порахувала, скільки файлів і гігабайтів доведеться переносити. А наприкінці — короткий **підсумок**: скільки папок, файлів і ГБ, щоб зберегти його поруч з копією.
+Ви переходите на новий ноутбук і треба перенести важливі папки: «Документи», «Робочий стіл», «Зображення». Хочеться мати їх **списком**, щоб одна команда перевірила, чи всі існують, і порахувала, скільки файлів і мегабайтів доведеться переносити. А наприкінці — короткий **підсумок**: скільки папок, файлів і МБ, щоб зберегти його поруч з копією.
 
 ## Пояснення (~15 хв)
+
+Потренуємося на [навчальних файлах](../navchalni-faily.md): у папці `PS-Kurs\Lab` ті самі `Documents`, `Desktop` і `Pictures`, що й у вашій домашній папці. Збережемо шлях до неї у змінну:
+
+```powershell
+$lab = "$HOME\PS-Kurs\Lab"
+```
+
+> [!TIP]
+> Коли переноситимете справжні папки, замініть цей рядок на `$lab = $HOME`, і всі команди уроку працюватимуть з вашими справжніми «Документами», «Робочим столом» і «Зображеннями».
 
 ### 1. Масив: кілька значень в одній змінній
 
 **Масив** — це список значень через кому:
 
 ```powershell
-$folders = "$HOME\Documents", "$HOME\Desktop", "$HOME\Pictures"
+$folders = "$lab\Documents", "$lab\Desktop", "$lab\Pictures"
 $folders
 ```
 
 ```text
-C:\Users\Andrii\Documents
-C:\Users\Andrii\Desktop
-C:\Users\Andrii\Pictures
+C:\Users\Andrii\PS-Kurs\Lab\Documents
+C:\Users\Andrii\PS-Kurs\Lab\Desktop
+C:\Users\Andrii\PS-Kurs\Lab\Pictures
 ```
+
+Змінна `$lab` у подвійних лапках підставилася у кожен шлях ([урок 15](15-ryadky.md#1-подвійні-й-одинарні-лапки)).
 
 Скільки елементів у списку:
 
@@ -49,10 +60,10 @@ $folders[2]     # третій: Pictures
 $folders[-1]    # останній: Pictures
 ```
 
-Додати елемент у кінець — оператор `+=`:
+Додати елемент у кінець — оператор `+=`. Додамо ще й папку з музикою:
 
 ```powershell
-$folders += "$HOME\Videos"
+$folders += "$lab\Music"
 $folders.Count
 ```
 
@@ -64,7 +75,7 @@ $folders.Count
 > Порожній масив створюють так: `$folders = @()`. Запис `@( )` ще знадобиться, коли список треба розбити на кілька рядків: усередині `@( )` кожен елемент можна писати з нового рядка, без коми.
 
 > [!NOTE]
-> Якщо «Робочий стіл» чи «Документи» у вас в OneDrive, візьміть справжні шляхи з `[Environment]::GetFolderPath('Desktop')` і `[Environment]::GetFolderPath('MyDocuments')` ([урок 5](../02-faily-ta-papky/05-perekhodymo-papkamy.md#-робочий-стіл-або-документи-не-там)).
+> Якщо справжні «Робочий стіл» чи «Документи» у вас в OneDrive, візьміть шляхи до них з `[Environment]::GetFolderPath('Desktop')` і `[Environment]::GetFolderPath('MyDocuments')` ([урок 5](../02-faily-ta-papky/05-perekhodymo-papkamy.md#-робочий-стіл-або-документи-не-там)).
 
 ### 2. Список працює з командами одразу
 
@@ -81,13 +92,13 @@ True
 False
 ```
 
-Відповідь для кожного елемента окремо, у тому самому порядку. Папки `Videos` у цьому прикладі немає.
+Відповідь для кожного елемента окремо, у тому самому порядку. Папки `Music` серед навчальних файлів немає.
 
 Чи є певна папка у списку — оператори `-contains` і `-in`:
 
 ```powershell
-$folders -contains "$HOME\Music"        # чи містить список...?
-"$HOME\Desktop" -in $folders            # чи є ... у списку?
+$folders -contains "$lab\Videos"        # чи містить список...?
+"$lab\Desktop" -in $folders            # чи є ... у списку?
 ```
 
 ```text
@@ -95,12 +106,17 @@ False
 True
 ```
 
-Скільки файлів і ГБ доведеться переносити? `Get-ChildItem` теж приймає список папок:
+Скільки файлів і МБ доведеться переносити? `Get-ChildItem` теж приймає список папок:
 
 ```powershell
 $files = Get-ChildItem $folders -File -Recurse -ErrorAction SilentlyContinue
 $files.Count
-($files | Measure-Object Length -Sum).Sum / 1GB
+($files | Measure-Object Length -Sum).Sum / 1MB
+```
+
+```text
+20
+22,4970302581787
 ```
 
 `-ErrorAction SilentlyContinue` прибирає червоні повідомлення про папки, яких немає або до яких немає доступу. Докладно про помилки — у модулі 6.
@@ -143,7 +159,7 @@ $names["Videos"] = "Відео"
 > [!NOTE]
 > Звичайна хеш-таблиця не запам’ятовує порядок, у якому ви додавали пари, і показує їх у довільному порядку. Якщо порядок важливий, пишіть `[ordered]` перед `@{`: `$names = [ordered]@{ ... }`.
 
-Ви вже бачили хеш-таблицю в уроці 12: обчислюваний стовпець `@{ Name = "..."; Expression = { ... } }` — це теж хеш-таблиця з двома ключами.
+Ви вже бачили хеш-таблицю в [уроці 12](../03-obyekty-ta-konveyer/12-vyvid-i-pidrakhunky.md#5-розмір-у-мегабайтах-обчислюваний-стовпець): обчислюваний стовпець `@{ Name = "..."; Expression = { ... } }` — це теж хеш-таблиця з двома ключами.
 
 ### 4. Власний об’єкт: [PSCustomObject]
 
@@ -156,25 +172,25 @@ $summary = [PSCustomObject]@{
     Date    = Get-Date -Format "yyyy-MM-dd"
     Folders = $folders.Count
     Files   = $files.Count
-    GB      = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1GB, 1)
+    MB      = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1)
 }
 $summary
 ```
 
 ```text
-Date       Folders Files   GB
+Date       Folders Files   MB
 ----       ------- -----   --
-2026-11-25       4  3871 18,6
+2026-11-25       4    20 22,5
 ```
 
-Це такий самий об’єкт, як файл чи процес ([урок 9](../03-obyekty-ta-konveyer/09-use-ye-obyektom.md#1-що-таке-обєкт)): у нього є властивості, `$summary.GB` повертає `18,6`, а `$summary | Get-Member` покаже всі чотири властивості.
+Це такий самий об’єкт, як файл чи процес ([урок 9](../03-obyekty-ta-konveyer/09-use-ye-obyektom.md#1-що-таке-обєкт)): у нього є властивості, `$summary.MB` повертає `22,5`, а `$summary | Get-Member` покаже всі чотири властивості.
 
 > [!TIP]
 > Називайте властивості **англійською**, так само як змінні: так називаються властивості в усіх командах PowerShell (`Name`, `Length`, `LastWriteTime`), і з такими назвами об’єкт без проблем піде далі конвеєром чи в інший скрипт.
 
 #### Таблиця з українськими заголовками
 
-Якщо підсумок потрібен саме з українськими заголовками, наприклад щоб показати комусь, не змінюйте властивості об’єкта, а перейменуйте стовпці лише **під час виведення**. Це робить `Format-Table` з обчислюваними стовпцями, як `Select-Object` в уроці 12.
+Якщо підсумок потрібен саме з українськими заголовками, наприклад щоб показати комусь, не змінюйте властивості об’єкта, а перейменуйте стовпці лише **під час виведення**. Це робить `Format-Table` з обчислюваними стовпцями, як `Select-Object` в [уроці 12](../03-obyekty-ta-konveyer/12-vyvid-i-pidrakhunky.md#5-розмір-у-мегабайтах-обчислюваний-стовпець).
 
 > [!WARNING]
 > `Format-Table` лише малює таблицю на екрані, тому вона має бути **останньою** командою конвеєра ([урок 12](../03-obyekty-ta-konveyer/12-vyvid-i-pidrakhunky.md#1-таблиця-чи-список-format-table-format-list)). Якщо підсумок треба сортувати чи рахувати далі, працюйте із самим `$summary`, а не з результатом `Format-Table`.
@@ -183,13 +199,13 @@ Date       Folders Files   GB
 $summary | Format-Table @{ Name = "Дата";   Expression = { $_.Date } },
                         @{ Name = "Папок";  Expression = { $_.Folders } },
                         @{ Name = "Файлів"; Expression = { $_.Files } },
-                        @{ Name = "ГБ";     Expression = { $_.GB } }
+                        @{ Name = "МБ";     Expression = { $_.MB } }
 ```
 
 ```text
-Дата       Папок Файлів   ГБ
+Дата       Папок Файлів   МБ
 ----       ----- ------   --
-2026-11-25     4   3871 18,6
+2026-11-25     4     20 22,5
 ```
 
 Кома в кінці рядка означає, що список стовпців продовжується на наступному рядку.
@@ -201,12 +217,12 @@ $summary | Format-Table @{ Name = "Дата";   Expression = { $_.Date } },
 ### ❌ Нумерація з одиниці
 
 ```powershell
-$folders = "$HOME\Documents", "$HOME\Desktop", "$HOME\Pictures"
+$folders = "$lab\Documents", "$lab\Desktop", "$lab\Pictures"
 $folders[1]
 ```
 
 ```text
-C:\Users\Andrii\Desktop
+C:\Users\Andrii\PS-Kurs\Lab\Desktop
 ```
 
 **Що сталося:** очікували першу папку («Документи»), а отримали другу.
@@ -240,11 +256,11 @@ $folders[3]
 ### ❌ Забули кому між елементами
 
 ```powershell
-$folders = "$HOME\Documents" "$HOME\Desktop"
+$folders = "$lab\Documents" "$lab\Desktop"
 ```
 
 ```text
-Unexpected token '"$HOME\Desktop"' in expression or statement.
+Unexpected token '"$lab\Desktop"' in expression or statement.
 ```
 
 **Чому:** без коми PowerShell не розуміє, що це два елементи одного списку.
@@ -252,15 +268,15 @@ Unexpected token '"$HOME\Desktop"' in expression or statement.
 ### ✅ Правильно
 
 ```powershell
-$folders = "$HOME\Documents", "$HOME\Desktop"
+$folders = "$lab\Documents", "$lab\Desktop"
 ```
 
 Або в `@( )` з кожним елементом з нового рядка:
 
 ```powershell
 $folders = @(
-    "$HOME\Documents"
-    "$HOME\Desktop"
+    "$lab\Documents"
+    "$lab\Desktop"
 )
 ```
 
@@ -361,7 +377,7 @@ $phones.Keys
 
 </details>
 
-**Завдання 3** ⭐. Складіть список з двох папок (наприклад, «Документи» і «Зображення») і створіть `[PSCustomObject]` з властивостями `Folders`, `Files`, `GB` (з одним знаком після коми) і `AnyMissing` (`True`, якщо хоча б однієї папки немає).
+**Завдання 3** ⭐. Складіть список з двох навчальних папок, `Documents` і `Pictures`, і створіть `[PSCustomObject]` з властивостями `Folders`, `Files`, `MB` (з одним знаком після коми) і `AnyMissing` (`True`, якщо хоча б однієї папки немає).
 
 <details>
 <summary>Підказка</summary>
@@ -374,15 +390,24 @@ $phones.Keys
 <summary>Розв’язок</summary>
 
 ```powershell
-$folders = "$HOME\Documents", "$HOME\Pictures"
+$lab = "$HOME\PS-Kurs\Lab"
+$folders = "$lab\Documents", "$lab\Pictures"
 $files = Get-ChildItem $folders -File -Recurse -ErrorAction SilentlyContinue
 [PSCustomObject]@{
     Folders    = $folders.Count
     Files      = $files.Count
-    GB         = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1GB, 1)
+    MB         = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1)
     AnyMissing = (Test-Path $folders) -contains $false
 }
 ```
+
+```text
+Folders Files   MB AnyMissing
+------- -----   -- ----------
+      2    18 22,2      False
+```
+
+Спробуйте додати до списку `"$lab\Music"`: `AnyMissing` стане `True`.
 
 </details>
 

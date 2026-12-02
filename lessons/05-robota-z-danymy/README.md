@@ -42,6 +42,8 @@ Invoke-RestMethod "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?
 
 ### Практичні завдання
 
+Завдання 2 використовує [навчальні файли](../navchalni-faily.md). Якщо в [уроці 17](17-csv-ta-excel.md#5-дописуємо-новий-запис) ви дописували в таблицю витрат нові рядки, [створіть навчальні файли заново](../navchalni-faily.md#повернути-все-як-було), щоб відповідь збіглася: середня витрата 693 грн, найдорожча покупка — «Пальне».
+
 **Завдання 1.** Збережіть для Excel десять процесів, що займають найбільше пам’яті: назва і пам’ять у МБ, округлена до цілого. Відкрийте файл в Excel. *([урок 17](17-csv-ta-excel.md#4-зберігаємо-підсумок-для-excel-export-csv))*
 
 <details>
@@ -59,13 +61,13 @@ Invoke-Item "$HOME\PS-Kurs\процеси.csv"
 
 </details>
 
-**Завдання 2.** Прочитайте `витрати.csv` з [уроку 17](17-csv-ta-excel.md#підготовка) і виведіть середню витрату, округлену до цілого, та опис найдорожчої покупки. *([урок 17](17-csv-ta-excel.md#3-рахуємо-скільки-витратили))*
+**Завдання 2.** Прочитайте навчальну таблицю `витрати.csv` ([урок 17](17-csv-ta-excel.md#підготовка)) і виведіть середню витрату, округлену до цілого, та опис найдорожчої покупки. *([урок 17](17-csv-ta-excel.md#3-рахуємо-скільки-витратили))*
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-$expenses = Import-Csv "$HOME\PS-Kurs\витрати.csv"
+$expenses = Import-Csv "$HOME\PS-Kurs\Lab\Documents\Фінанси\витрати.csv"
 [math]::Round(($expenses | Measure-Object Amount -Average).Average)
 ($expenses | Sort-Object { [int]$_.Amount } -Descending | Select-Object -First 1).Description
 ```
