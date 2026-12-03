@@ -1,6 +1,6 @@
 # Урок 12. Гарний вивід і підрахунки
 
-⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 11](11-filtruyemo-dani.md)
+⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 11](11-filtruyemo-dani.md), [навчальні файли](../navchalni-faily.md)
 
 ## Що ви вмітимете після уроку
 
@@ -16,6 +16,12 @@
 
 ## Пояснення (~15 хв)
 
+Як і в попередніх уроках, працюємо в навчальній папці:
+
+```powershell
+Set-Location $HOME\PS-Kurs\Lab
+```
+
 ### 1. Таблиця чи список: Format-Table, Format-List
 
 PowerShell сам вирішує, як показати результат: таблицею, якщо властивостей мало, або списком, якщо багато. Але ви можете вибрати самі.
@@ -23,7 +29,7 @@ PowerShell сам вирішує, як показати результат: та
 **Таблиця з потрібними стовпцями.** П’ять найбільших файлів у «Завантаженнях»: назва, розмір і повний шлях:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Sort-Object Length -Descending | Select-Object -First 5 | Format-Table Name, Length, FullName -AutoSize
+Get-ChildItem Downloads -File | Sort-Object Length -Descending | Select-Object -First 5 | Format-Table Name, Length, FullName -AutoSize
 ```
 
 `-AutoSize` підганяє ширину стовпців під вміст, щоб текст не обрізався трикрапкою `...`.
@@ -31,7 +37,7 @@ Get-ChildItem $HOME\Downloads -File | Sort-Object Length -Descending | Select-Ob
 **Список: кожна властивість з нового рядка.** Зручно, коли об’єкт один, а властивостей багато. Усе про найбільший файл у «Завантаженнях»:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Sort-Object Length -Descending | Select-Object -First 1 | Format-List *
+Get-ChildItem Downloads -File | Sort-Object Length -Descending | Select-Object -First 1 | Format-List *
 ```
 
 Зірочка `*` означає «усі властивості». Так видно навіть ті, що не показуються за замовчуванням.
@@ -42,7 +48,7 @@ Get-ChildItem $HOME\Downloads -File | Sort-Object Length -Descending | Select-Ob
 ### 2. Вікно з таблицею: Out-GridView
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Out-GridView
+Get-ChildItem Downloads -File | Out-GridView
 ```
 
 Відкриється окреме вікно з таблицею. У ньому можна:
@@ -61,11 +67,11 @@ Get-ChildItem $HOME\Downloads -File | Out-GridView
 Скільки файлів у «Завантаженнях»:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Measure-Object
+Get-ChildItem Downloads -File | Measure-Object
 ```
 
 ```text
-Count    : 214
+Count    : 20
 Average  :
 Sum      :
 Maximum  :
@@ -76,14 +82,14 @@ Property :
 Скільки вони займають разом, а також найбільший і середній розмір:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Measure-Object -Property Length -Sum -Average -Maximum
+Get-ChildItem Downloads -File | Measure-Object -Property Length -Sum -Average -Maximum
 ```
 
 ```text
-Count    : 214
-Average  : 38772149,6
-Sum      : 8297240014
-Maximum  : 6123847680
+Count    : 20
+Average  : 11853363,2
+Sum      : 237067264
+Maximum  : 52428800
 Minimum  :
 Property : Length
 ```
@@ -91,29 +97,30 @@ Property : Length
 > [!TIP]
 > Щоб отримати суму одразу в мегабайтах або гігабайтах, візьміть результат у дужки і поділіть на `1MB` чи `1GB`:
 > ```powershell
-> (Get-ChildItem $HOME\Downloads -File | Measure-Object -Property Length -Sum).Sum / 1GB
+> (Get-ChildItem Downloads -File | Measure-Object -Property Length -Sum).Sum / 1MB
 > ```
 > ```text
-> 7,72744178771973
+> 226,0849609375
 > ```
-> Тобто майже 7,7 ГБ.
+> Тобто приблизно 226 МБ.
 
 ### 4. Групування: Group-Object
 
 Яких файлів у «Завантаженнях» найбільше:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Group-Object Extension | Sort-Object Count -Descending
+Get-ChildItem Downloads -File | Group-Object Extension | Sort-Object Count -Descending
 ```
 
 ```text
 Count Name                      Group
 ----- ----                      -----
-   87 .pdf                      {рахунок-газ.pdf, договір.pdf, ...}
-   41 .jpg                      {IMG_2031.jpg, IMG_2032.jpg, ...}
-   23 .exe                      {ChromeSetup.exe, Setup_Office.exe, ...}
+    5 .pdf                      {Інструкція_пральна_машина.pdf, Довідка_з_роботи.pdf, ...}
+    3 .zip                      {Архів_документів_2023.zip, Музика.zip, Фото_з_весілля.zip}
 ...
 ```
+
+Найбільше в навчальних «Завантаженнях» PDF-файлів, потім архівів. Далі йдуть розширення з двома файлами і з одним.
 
 `Count` — скільки файлів у групі, `Name` — за чим згруповано (тут розширення), `Group` — самі файли.
 
@@ -125,23 +132,26 @@ Count Name                      Group
 `Length` у байтах читати незручно. `Select-Object` уміє створити **новий стовпець**, значення якого обчислюється для кожного об’єкта:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File |
+Get-ChildItem Downloads -File |
     Sort-Object Length -Descending |
-    Select-Object -First 5 Name, @{ Name = "Розмір (МБ)"; Expression = { [math]::Round($_.Length / 1MB, 1) } }
+    Select-Object -First 7 Name, @{ Name = "SizeMB"; Expression = { [math]::Round($_.Length / 1MB, 1) } }
 ```
 
 ```text
-Name                         Розмір (МБ)
-----                         -----------
-Win11_24H2_Ukrainian_x64.iso      5840,1
-відео-з-весілля.mp4               1757,8
-Setup_Office.exe                   393,7
-...
+Name                         SizeMB
+----                         ------
+Фото_з_весілля.zip               50
+Windows11.iso                    40
+Відео_з_відпустки.mp4            30
+Музика.zip                       28
+printer_driver.exe               25
+Архів_документів_2023.zip        22
+Презентація.pptx                 15
 ```
 
 Як читати запис `@{ ... }`:
 
-- `Name = "Розмір (МБ)"` — заголовок нового стовпця;
+- `Name = "SizeMB"` — назва нового стовпця. Пишіть її англійською, як і назви інших властивостей (`Name`, `Length`). Як показати на екрані український заголовок, ви дізнаєтеся в [уроці 16](../04-zminni-ta-typy-danykh/16-spysky-ta-tablytsi.md#таблиця-з-українськими-заголовками);
 - `Expression = { ... }` — як обчислити значення. `$_` — поточний файл, як у `Where-Object`;
 - `[math]::Round(число, 1)` — округлити до одного знака після коми.
 
@@ -153,7 +163,7 @@ Setup_Office.exe                   393,7
 ### ❌ Format-Table посеред конвеєра
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Format-Table Name, Length | Measure-Object Length -Sum
+Get-ChildItem Downloads -File | Format-Table Name, Length | Measure-Object Length -Sum
 ```
 
 ```text
@@ -167,14 +177,14 @@ Measure-Object : The property "Length" cannot be found in the input for any obje
 Рахуйте, сортуйте й фільтруйте **до** `Format-Table`, а її ставте лише в кінець:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Measure-Object Length -Sum
-Get-ChildItem $HOME\Downloads -File | Sort-Object Length -Descending | Format-Table Name, Length -AutoSize
+Get-ChildItem Downloads -File | Measure-Object Length -Sum
+Get-ChildItem Downloads -File | Sort-Object Length -Descending | Format-Table Name, Length -AutoSize
 ```
 
 Після `Format-Table` можна поставити лише команди `Out-*`. Наприклад, щоб зберегти таблицю в текстовий файл ([урок 7](../02-faily-ta-papky/07-tekstovi-faily.md#4-зберігаємо-результат-команди-у-файл--і-)):
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Format-Table Name, Length -AutoSize | Out-File $HOME\PS-Kurs\завантаження.txt
+Get-ChildItem Downloads -File | Format-Table Name, Length -AutoSize | Out-File завантаження.txt
 ```
 
 ---
@@ -182,11 +192,11 @@ Get-ChildItem $HOME\Downloads -File | Format-Table Name, Length -AutoSize | Out-
 ### ❌ Сума без `-Property`
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Measure-Object -Sum
+Get-ChildItem Downloads -File | Measure-Object -Sum
 ```
 
 ```text
-Measure-Object : Input object "договір.pdf" is not numeric.
+Measure-Object : Input object "player_setup.exe" is not numeric.
 ```
 
 **Чому:** без `-Property` команда намагається додати самі файли, а не їх розміри. Файл — не число.
@@ -194,7 +204,7 @@ Measure-Object : Input object "договір.pdf" is not numeric.
 ### ✅ Правильно
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Measure-Object -Property Length -Sum
+Get-ChildItem Downloads -File | Measure-Object -Property Length -Sum
 ```
 
 ---
@@ -202,7 +212,7 @@ Get-ChildItem $HOME\Downloads -File | Measure-Object -Property Length -Sum
 ### ❌ Обрізані стовпці
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Select-Object FullName, Length, LastWriteTime
+Get-ChildItem Downloads -File | Select-Object FullName, Length, LastWriteTime
 ```
 
 Довгі шляхи в стовпці `FullName` закінчуються трикрапкою `...`, або PowerShell показує результат списком замість таблиці.
@@ -214,8 +224,8 @@ Get-ChildItem $HOME\Downloads -File | Select-Object FullName, Length, LastWriteT
 Залиште менше стовпців, додайте `-AutoSize` або подивіться результат у вікні:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Format-Table FullName, Length -AutoSize
-Get-ChildItem $HOME\Downloads -File | Select-Object FullName, Length, LastWriteTime | Out-GridView
+Get-ChildItem Downloads -File | Format-Table FullName, Length -AutoSize
+Get-ChildItem Downloads -File | Select-Object FullName, Length, LastWriteTime | Out-GridView
 ```
 
 ## Підсумок
@@ -262,18 +272,24 @@ Get-Service | Where-Object Status -eq Running | Measure-Object
 
 </details>
 
-**Завдання 2.** Дізнайтеся, скільки гігабайтів займають усі фото `.jpg` у папці «Зображення» разом із вкладеними папками.
+**Завдання 2.** Дізнайтеся, скільки мегабайтів займають усі фото `.jpg` у навчальній папці `Pictures` разом із вкладеними папками.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-(Get-ChildItem $HOME\Pictures -Filter *.jpg -Recurse | Measure-Object -Property Length -Sum).Sum / 1GB
+(Get-ChildItem $HOME\PS-Kurs\Lab\Pictures -Filter *.jpg -Recurse | Measure-Object -Property Length -Sum).Sum / 1MB
 ```
+
+```text
+20,01953125
+```
+
+П’ять фото займають трохи більше за 20 МБ. Для своїх справжніх фото замініть шлях на `$HOME\Pictures` і поділіть на `1GB`: там, найімовірніше, рахунок іде на гігабайти.
 
 </details>
 
-**Завдання 3** ⭐. Згрупуйте файли з «Завантажень» за розширенням і для кожної групи покажіть розширення, кількість файлів і загальний розмір у МБ. Відкрийте результат в `Out-GridView`.
+**Завдання 3** ⭐. Згрупуйте файли з навчальних «Завантажень» за розширенням і для кожної групи покажіть розширення, кількість файлів і загальний розмір у МБ. Відкрийте результат в `Out-GridView`.
 
 <details>
 <summary>Підказка</summary>
@@ -286,13 +302,13 @@ Get-Service | Where-Object Status -eq Running | Measure-Object
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File |
+Get-ChildItem Downloads -File |
     Group-Object Extension |
-    Select-Object Name, Count, @{ Name = "Разом (МБ)"; Expression = { [math]::Round(($_.Group | Measure-Object Length -Sum).Sum / 1MB, 1) } } |
+    Select-Object Name, Count, @{ Name = "TotalMB"; Expression = { [math]::Round(($_.Group | Measure-Object Length -Sum).Sum / 1MB, 1) } } |
     Out-GridView
 ```
 
-У вікні клацніть заголовок «Разом (МБ)», щоб побачити, які файли займають найбільше місця.
+У вікні клацніть заголовок `TotalMB`, щоб побачити, які файли займають найбільше місця. На першому місці будуть архіви `.zip`: рівно 100 МБ.
 
 </details>
 

@@ -1,6 +1,6 @@
 # Урок 10. Конвеєр «|»
 
-⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 9](09-use-ye-obyektom.md)
+⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 9](09-use-ye-obyektom.md), [навчальні файли](../navchalni-faily.md)
 
 ## Що ви вмітимете після уроку
 
@@ -14,6 +14,14 @@
 На диску закінчується місце. Хочеться побачити **10 найбільших файлів** у папці «Завантаження» і подумати, що з них можна видалити. Провідник уміє сортувати за розміром, але лише в одній папці. PowerShell зробить це одним рядком і для всіх вкладених папок.
 
 ## Пояснення (~15 хв)
+
+Усі приклади уроку показано на [навчальних файлах](../navchalni-faily.md). Якщо в попередніх уроках ви їх змінювали, [створіть їх заново](../navchalni-faily.md#повернути-все-як-було), щоб результати збігалися з уроком. Перед початком перейдіть у навчальну папку:
+
+```powershell
+Set-Location $HOME\PS-Kurs\Lab
+```
+
+Тепер `Downloads` у командах означає навчальні «Завантаження». Щоб навести лад у справжніх, замініть `Downloads` на `$HOME\Downloads`.
 
 ### 1. Як працює конвеєр
 
@@ -32,13 +40,13 @@ Get-ChildItem   →   Sort-Object   →   Select-Object
 ### 2. Сортуємо: Sort-Object
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Sort-Object -Property Length
+Get-ChildItem Downloads -File | Sort-Object -Property Length
 ```
 
 Файли відсортуються за розміром від найменшого до найбільшого. Щоб навпаки, додайте `-Descending`:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Sort-Object -Property Length -Descending
+Get-ChildItem Downloads -File | Sort-Object -Property Length -Descending
 ```
 
 Сортувати можна за будь-якою властивістю, яку ви знайшли через `Get-Member`: за назвою (`Name`), датою зміни (`LastWriteTime`), розширенням (`Extension`).
@@ -50,7 +58,7 @@ Get-ChildItem $HOME\Downloads -File | Sort-Object -Property Length -Descending
 **Взяти лише кілька перших або останніх об’єктів:**
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Sort-Object Length -Descending | Select-Object -First 10
+Get-ChildItem Downloads -File | Sort-Object Length -Descending | Select-Object -First 10
 ```
 
 Ось і 10 найбільших файлів. `-Last 5` дасть п’ять останніх.
@@ -58,19 +66,27 @@ Get-ChildItem $HOME\Downloads -File | Sort-Object Length -Descending | Select-Ob
 **Залишити лише потрібні властивості (стовпці):**
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File |
+Get-ChildItem Downloads -File |
     Sort-Object Length -Descending |
     Select-Object -First 10 -Property Name, Length, LastWriteTime
 ```
 
 ```text
-Name                         Length LastWriteTime
-----                         ------ -------------
-Win11_24H2_Ukrainian_x64.iso 6123847680 12.10.2026 18:22:15
-відео-з-весілля.mp4          1843200512 03.09.2026 21:05:44
-Setup_Office.exe              412876544 15.06.2026 10:11:02
-...
+Name                            Length LastWriteTime
+----                            ------ -------------
+Фото_з_весілля.zip            52428800 27.07.2026 12:30:02
+Windows11.iso                 41943040 20.10.2025 12:30:02
+Відео_з_відпустки.mp4         31457280 19.03.2026 12:30:02
+Музика.zip                    29360128 30.09.2025 12:30:02
+printer_driver.exe            26214400 12.07.2025 12:30:02
+Архів_документів_2023.zip     23068672 24.12.2024 12:30:02
+Презентація.pptx              15728640 27.06.2026 12:30:02
+player_setup.exe               8388608 04.11.2026 12:30:02
+Інструкція_пральна_машина.pdf  4194304 03.04.2025 12:30:02
+screenshot_1.png               1228800 16.11.2026 12:30:02
 ```
+
+Перші шість файлів разом займають понад 200 МБ: ось із чого варто почати прибирання. Дати у вас будуть інші, бо вони відраховуються від дня, коли ви створили навчальні файли.
 
 > [!NOTE]
 > Назви параметрів `-Property` у `Sort-Object` і `Select-Object` можна не писати: `Sort-Object Length` означає те саме, що `Sort-Object -Property Length`. Так коротше, і ви часто бачитимете такий запис у прикладах.
@@ -98,11 +114,18 @@ What if: Performing the operation "Stop-Process" on target "Notepad (9310)".
 
 3. Закрийте Блокноти вручну (хрестиком), бо в них може бути незбережений текст.
 
-Так само можна, наприклад, скопіювати в архівну папку всі PDF з «Завантажень»:
+Так само можна, наприклад, скопіювати в «Документи» всі PDF з «Завантажень»:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -Filter *.pdf | Copy-Item -Destination $HOME\PS-Kurs -WhatIf
+Get-ChildItem Downloads -Filter *.pdf | Copy-Item -Destination Documents -WhatIf
 ```
+
+```text
+What if: Performing the operation "Copy File" on target "Item: C:\Users\Andrii\PS-Kurs\Lab\Downloads\Довідка_з_роботи.pdf Destination: C:\Users\Andrii\PS-Kurs\Lab\Documents\Довідка_з_роботи.pdf".
+...
+```
+
+Таких рядків буде п’ять, по одному на кожен PDF.
 
 > [!NOTE]
 > **PowerShell 7:** з’явилися оператори `&&` і `||`, знайомі з cmd. `команда1 && команда2` запускає другу команду, лише якщо перша завершилася успішно, а `||` — лише якщо з помилкою. У Windows PowerShell 5.1 їх немає, і такий рядок дасть помилку `The token '&&' is not a valid statement separator in this version.`
@@ -112,7 +135,7 @@ Get-ChildItem $HOME\Downloads -Filter *.pdf | Copy-Item -Destination $HOME\PS-Ku
 ### ❌ Спочатку взяли перші, потім відсортували
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Select-Object -First 10 | Sort-Object Length -Descending
+Get-ChildItem Downloads -File | Select-Object -First 10 | Sort-Object Length -Descending
 ```
 
 **Що сталося:** ви отримали не 10 найбільших файлів, а 10 **перших за абеткою**, відсортованих за розміром.
@@ -124,7 +147,7 @@ Get-ChildItem $HOME\Downloads -File | Select-Object -First 10 | Sort-Object Leng
 Спершу сортуємо всі, потім беремо перші:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Sort-Object Length -Descending | Select-Object -First 10
+Get-ChildItem Downloads -File | Sort-Object Length -Descending | Select-Object -First 10
 ```
 
 ---
@@ -132,14 +155,15 @@ Get-ChildItem $HOME\Downloads -File | Sort-Object Length -Descending | Select-Ob
 ### ❌ Помилка в назві стовпця
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Select-Object Name, Size
+Get-ChildItem Downloads -File | Select-Object Name, Size
 ```
 
 ```text
-Name                    Size
-----                    ----
-договір.pdf
-фото.jpg
+Name               Size
+----               ----
+player_setup.exe
+printer_driver.exe
+...
 ```
 
 **Що сталося:** стовпець `Size` порожній, жодної помилки.
@@ -149,7 +173,7 @@ Name                    Size
 ### ✅ Правильно
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Select-Object Name, Length
+Get-ChildItem Downloads -File | Select-Object Name, Length
 ```
 
 Сумніваєтесь у назві — перевірте через `Get-Member` ([урок 9](09-use-ye-obyektom.md#2-що-всередині-get-member)).
@@ -159,7 +183,7 @@ Get-ChildItem $HOME\Downloads -File | Select-Object Name, Length
 ### ❌ Конвеєр зі змінами без перевірки
 
 ```powershell
-Get-ChildItem $HOME\Downloads | Remove-Item
+Get-ChildItem Downloads | Remove-Item
 ```
 
 **Що сталося:** PowerShell почав видаляти **все** в «Завантаженнях», а для кожної вкладеної папки ще й перепитує. Видалене не потрапляє до Кошика.
@@ -171,7 +195,12 @@ Get-ChildItem $HOME\Downloads | Remove-Item
 Звужуйте вибірку і перевіряйте з `-WhatIf`:
 
 ```powershell
-Get-ChildItem $HOME\Downloads -Filter *.exe | Remove-Item -WhatIf
+Get-ChildItem Downloads -Filter *.exe | Remove-Item -WhatIf
+```
+
+```text
+What if: Performing the operation "Remove File" on target "C:\Users\Andrii\PS-Kurs\Lab\Downloads\player_setup.exe".
+What if: Performing the operation "Remove File" on target "C:\Users\Andrii\PS-Kurs\Lab\Downloads\printer_driver.exe".
 ```
 
 Як відібрати файли ще точніше (наприклад, старші за місяць), ви дізнаєтеся в наступному уроці.
@@ -219,34 +248,42 @@ Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5
 
 </details>
 
-**Завдання 2.** Виведіть 3 файли з папки «Документи» (разом із вкладеними папками), які ви змінювали **найостанніше**. Показуйте лише назву і дату зміни.
+**Завдання 2.** Виведіть 3 файли з навчальної папки `Documents` (разом із вкладеними папками), які **найдовше** не змінювали. Показуйте лише назву і дату зміни.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-ChildItem $HOME\Documents -File -Recurse |
-    Sort-Object LastWriteTime -Descending |
+Get-ChildItem $HOME\PS-Kurs\Lab\Documents -File -Recurse |
+    Sort-Object LastWriteTime |
     Select-Object -First 3 -Property Name, LastWriteTime
 ```
 
-Якщо «Документи» у вас в OneDrive, замініть шлях на `$HOME\OneDrive\Documents`.
+```text
+Name                  LastWriteTime
+----                  -------------
+Резюме_старе.docx     07.06.2024 12:30:02
+Декларація_2025.pdf   29.12.2025 12:30:02
+Звіт_січень.docx      28.01.2026 12:30:02
+```
+
+Найстаріші файли мають найменшу дату, тому тут сортуємо за зростанням, без `-Descending`. Для справжніх документів замініть шлях на `$HOME\Documents` (або `$HOME\OneDrive\Documents`, якщо «Документи» в OneDrive).
 
 </details>
 
-**Завдання 3** ⭐. Знайдіть **найбільший** файл на Робочому столі та скопіюйте його в папку `PS-Kurs`. Спершу перевірте команду з `-WhatIf`.
+**Завдання 3** ⭐. Знайдіть **найбільший** файл на навчальному Робочому столі (`Desktop`) та скопіюйте його в папку `PS-Kurs`. Спершу перевірте команду з `-WhatIf`.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-ChildItem $HOME\Desktop -File |
+Get-ChildItem $HOME\PS-Kurs\Lab\Desktop -File |
     Sort-Object Length -Descending |
     Select-Object -First 1 |
     Copy-Item -Destination $HOME\PS-Kurs -WhatIf
 ```
 
-Якщо все правильно, запустіть те саме без `-WhatIf`. Якщо Робочий стіл в OneDrive, візьміть шлях з `[Environment]::GetFolderPath('Desktop')` ([урок 5](../02-faily-ta-papky/05-perekhodymo-papkamy.md#-робочий-стіл-або-документи-не-там)).
+`-WhatIf` має показати `Квитки.pdf`. Якщо все правильно, запустіть те саме без `-WhatIf`. На справжньому Робочому столі шлях `$HOME\Desktop`, а якщо Робочий стіл в OneDrive, візьміть шлях з `[Environment]::GetFolderPath('Desktop')` ([урок 5](../02-faily-ta-papky/05-perekhodymo-papkamy.md#-робочий-стіл-або-документи-не-там)).
 
 </details>
 
