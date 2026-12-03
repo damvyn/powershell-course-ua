@@ -1,6 +1,6 @@
 # Урок 20. Перший скрипт
 
-⏱ ~30 хв · Рівень: початковий · Потрібно: [модуль 5](../05-robota-z-danymy/README.md)
+⏱ ~30 хв · Рівень: початковий · Потрібно: [модуль 5](../05-robota-z-danymy/README.md), [навчальні файли](../navchalni-faily.md)
 
 ## Що ви вмітимете після уроку
 
@@ -35,17 +35,19 @@ notepad "$HOME\PS-Kurs\Scripts\downloads-report.ps1"
 
 ```powershell
 # Звіт про великі старі файли в «Завантаженнях»
-$downloads = "$HOME\Downloads"
-$minSize   = 100MB
+$downloads = "$HOME\PS-Kurs\Lab\Downloads"
+$minSize   = 20MB
 $cutoff    = (Get-Date).AddMonths(-6)
 
 $bigFiles = Get-ChildItem $downloads -File |
     Where-Object { ($_.Length -gt $minSize) -and ($_.LastWriteTime -lt $cutoff) }
 
 "Знайдено файлів: $($bigFiles.Count)"
-"Займають, ГБ: " + [math]::Round(($bigFiles | Measure-Object Length -Sum).Sum / 1GB, 1)
+"Займають, МБ: " + [math]::Round(($bigFiles | Measure-Object Length -Sum).Sum / 1MB, 1)
 $bigFiles | Sort-Object Length -Descending | Select-Object Name, LastWriteTime
 ```
+
+Скрипт працює з [навчальними «Завантаженнями»](../navchalni-faily.md). Щоб він прибирав справжні, досить змінити один рядок: `$downloads = "$HOME\Downloads"`.
 
 Тут немає нічого нового: ті самі змінні з [уроку 13](../04-zminni-ta-typy-danykh/13-zminni.md#3-змінна-зберігає-результат-команди), фільтр з [уроку 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#3-кілька-умов--and--or--not) і `$( )` у тексті з [уроку 15](../04-zminni-ta-typy-danykh/15-ryadky.md#2-властивості-в-тексті--). Рядок, що закінчується на `|`, PowerShell продовжує на наступному рядку, тому довгий конвеєр можна розбити, щоб його було зручно читати.
 
@@ -103,14 +105,19 @@ PowerShell попросить підтвердити зміну. Введіть 
 ```
 
 ```text
-Знайдено файлів: 3
-Займають, ГБ: 2,4
+Знайдено файлів: 5
+Займають, МБ: 145
 
-Name                          LastWriteTime
-----                          -------------
-Windows11_InsiderPreview.iso  2026-03-14 18:22:05
-...
+Name                      LastWriteTime
+----                      -------------
+Windows11.iso             20.10.2025 12:30:02
+Відео_з_відпустки.mp4     19.03.2026 12:30:02
+Музика.zip                30.09.2025 12:30:02
+printer_driver.exe        12.07.2025 12:30:02
+Архів_документів_2023.zip 24.12.2024 12:30:02
 ```
+
+Ті самі п’ять файлів, що й в [уроці 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#3-кілька-умов--and--or--not). Дати у вас будуть інші: вони залежать від дня, коли ви створили навчальні файли.
 
 > [!TIP]
 > Почніть набирати назву скрипту і натисніть **Tab**: PowerShell сам допише її разом з `.\`.
@@ -120,7 +127,7 @@ Windows11_InsiderPreview.iso  2026-03-14 18:22:05
 Перший рядок скрипту починається з `#`. Це **коментар**: PowerShell його пропускає, а людям він пояснює, що робить скрипт. Через пів року ви самі будете вдячні собі за такі пояснення.
 
 ```powershell
-$minSize = 100MB   # коментар можна писати й у кінці рядка
+$minSize = 20MB    # коментар можна писати й у кінці рядка
 ```
 
 Для довгого пояснення на кілька рядків є `<# ... #>`:
@@ -304,8 +311,8 @@ Set-Location "$HOME\PS-Kurs\Scripts"
 # Звіт про великі старі файли в «Завантаженнях»
 
 # Налаштування: де шукати, від якого розміру і з якої дати
-$downloads = "$HOME\Downloads"
-$minSize   = 100MB
+$downloads = "$HOME\PS-Kurs\Lab\Downloads"
+$minSize   = 20MB
 $cutoff    = (Get-Date).AddMonths(-6)
 
 # Пошук файлів
@@ -314,7 +321,7 @@ $bigFiles = Get-ChildItem $downloads -File |
 
 # Результат
 "Знайдено файлів: $($bigFiles.Count)"
-"Займають, ГБ: " + [math]::Round(($bigFiles | Measure-Object Length -Sum).Sum / 1GB, 1)
+"Займають, МБ: " + [math]::Round(($bigFiles | Measure-Object Length -Sum).Sum / 1MB, 1)
 $bigFiles | Sort-Object Length -Descending | Select-Object Name, LastWriteTime
 
 Read-Host "Натисніть Enter, щоб закрити"

@@ -11,9 +11,15 @@
 
 ## Ситуація з життя
 
-Ви вже кілька разів рахували, скільки місця займає папка: «Завантаження» в [уроці 13](../04-zminni-ta-typy-danykh/13-zminni.md#3-змінна-зберігає-результат-команди), папки для переносу в [уроці 16](../04-zminni-ta-typy-danykh/16-spysky-ta-tablytsi.md#2-список-працює-з-командами-одразу). Щоразу це той самий довгий рядок з `Get-ChildItem`, `Measure-Object` і діленням на `1GB`. Було б зручно мати власну команду, наприклад `Get-FolderSize`, і просто писати `Get-FolderSize $HOME\Pictures`. PowerShell дозволяє створювати такі команди. Вони називаються **функціями**.
+Ви вже кілька разів рахували, скільки місця займає папка: «Завантаження» в [уроці 13](../04-zminni-ta-typy-danykh/13-zminni.md#3-змінна-зберігає-результат-команди), папки для переносу в [уроці 16](../04-zminni-ta-typy-danykh/16-spysky-ta-tablytsi.md#2-список-працює-з-командами-одразу). Щоразу це той самий довгий рядок з `Get-ChildItem`, `Measure-Object` і діленням на `1MB`. Було б зручно мати власну команду, наприклад `Get-FolderSize`, і просто писати `Get-FolderSize $HOME\Pictures`. PowerShell дозволяє створювати такі команди. Вони називаються **функціями**.
 
 ## Пояснення (~15 хв)
+
+Приклади уроку рахують розміри [навчальних папок](../navchalni-faily.md). Збережемо шлях до них у змінну:
+
+```powershell
+$lab = "$HOME\PS-Kurs\Lab"
+```
 
 ### 1. Найпростіша функція
 
@@ -21,8 +27,8 @@
 
 ```powershell
 function Get-DownloadsSize {
-    $files = Get-ChildItem "$HOME\Downloads" -File -Recurse
-    [math]::Round(($files | Measure-Object Length -Sum).Sum / 1GB, 2)
+    $files = Get-ChildItem "$HOME\PS-Kurs\Lab\Downloads" -File -Recurse
+    [math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1)
 }
 ```
 
@@ -33,8 +39,10 @@ Get-DownloadsSize
 ```
 
 ```text
-7,43
+226,1
 ```
+
+Навчальні «Завантаження» займають 226 МБ.
 
 ### 2. Параметри: передаємо папку
 
@@ -46,7 +54,7 @@ function Get-FolderSize {
         [string]$Path
     )
     $files = Get-ChildItem $Path -File -Recurse -ErrorAction SilentlyContinue
-    [math]::Round(($files | Measure-Object Length -Sum).Sum / 1GB, 2)
+    [math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1)
 }
 ```
 
@@ -56,28 +64,33 @@ function Get-FolderSize {
 Виклик — як у звичайних команд: з назвою параметра або просто за позицією:
 
 ```powershell
-Get-FolderSize -Path "$HOME\Pictures"
-Get-FolderSize "$HOME\Documents"
+Get-FolderSize -Path "$lab\Pictures"
+Get-FolderSize "$lab\Documents"
+```
+
+```text
+21,6
+0,6
 ```
 
 Працює й автодоповнення: напишіть `Get-FolderSize -` і натисніть **Tab**, PowerShell підставить `-Path`.
 
 ### 3. Значення за замовчуванням і кілька параметрів
 
-Параметру можна дати значення, яке використовується, якщо його не вказали. Додамо ще параметр `Unit`, щоб рахувати в ГБ або МБ:
+Параметру можна дати значення, яке використовується, якщо його не вказали. Додамо ще параметр `Unit`, щоб рахувати в МБ або ГБ:
 
 ```powershell
 function Get-FolderSize {
     param(
-        [string]$Path = "$HOME\Downloads",
-        [string]$Unit = "GB"
+        [string]$Path = "$HOME\PS-Kurs\Lab\Downloads",
+        [string]$Unit = "MB"
     )
     $files = Get-ChildItem $Path -File -Recurse -ErrorAction SilentlyContinue
     $bytes = ($files | Measure-Object Length -Sum).Sum
-    if ($Unit -eq "MB") {
-        [math]::Round($bytes / 1MB, 1)
-    } else {
+    if ($Unit -eq "GB") {
         [math]::Round($bytes / 1GB, 2)
+    } else {
+        [math]::Round($bytes / 1MB, 1)
     }
 }
 ```
@@ -85,13 +98,15 @@ function Get-FolderSize {
 Параметри в `param( )` розділяють **комою**. Тепер:
 
 ```powershell
-Get-FolderSize                                  # «Завантаження» в ГБ
-Get-FolderSize "$HOME\Pictures"                 # «Зображення» в ГБ
-Get-FolderSize "$HOME\Pictures" -Unit MB        # «Зображення» в МБ
+Get-FolderSize                               # «Завантаження» в МБ: 226,1
+Get-FolderSize "$lab\Pictures"               # «Зображення» в МБ: 21,6
+Get-FolderSize "$lab\Downloads" -Unit GB     # «Завантаження» в ГБ: 0,22
 ```
 
+Значення за замовчуванням записано повним шляхом, а не через `$lab`: функція не повинна залежати від змінних, які хтось мав створити до неї.
+
 > [!WARNING]
-> Під час **виклику** функції значення параметрів розділяють **пробілами**, без дужок і ком, як у будь-якої команди PowerShell. Запис `Get-FolderSize("$HOME\Pictures", "MB")`, звичний з інших мов програмування, тут працює неправильно (див. «Типові помилки»).
+> Під час **виклику** функції значення параметрів розділяють **пробілами**, без дужок і ком, як у будь-якої команди PowerShell. Запис `Get-FolderSize("$lab\Downloads", "GB")`, звичний з інших мов програмування, тут працює неправильно (див. «Типові помилки»).
 
 ### 4. Повертаємо об’єкт, а не текст
 
@@ -100,13 +115,13 @@ Get-FolderSize "$HOME\Pictures" -Unit MB        # «Зображення» в М
 ```powershell
 function Get-FolderSize {
     param(
-        [string]$Path = "$HOME\Downloads"
+        [string]$Path = "$HOME\PS-Kurs\Lab\Downloads"
     )
     $files = Get-ChildItem $Path -File -Recurse -ErrorAction SilentlyContinue
     [PSCustomObject]@{
         Folder = $Path
         Files  = $files.Count
-        SizeGB = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1GB, 2)
+        SizeMB = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1)
     }
 }
 ```
@@ -114,19 +129,21 @@ function Get-FolderSize {
 Тепер функцію можна викликати в циклі ([урок 22](22-tsykly.md#4-foreach-object-у-конвеєрі)) і працювати з результатом, як з виводом будь-якої команди:
 
 ```powershell
-"$HOME\Documents", "$HOME\Pictures", "$HOME\Videos", "$HOME\Downloads" |
+"$lab\Documents", "$lab\Pictures", "$lab\Videos", "$lab\Downloads" |
     ForEach-Object { Get-FolderSize $_ } |
-    Sort-Object SizeGB -Descending
+    Sort-Object SizeMB -Descending
 ```
 
 ```text
-Folder                      Files SizeGB
-------                      ----- ------
-C:\Users\Andrii\Videos         84  23,61
-C:\Users\Andrii\Pictures     3127  11,08
-C:\Users\Andrii\Downloads     215   7,43
-C:\Users\Andrii\Documents     902   1,92
+Folder                                Files SizeMB
+------                                ----- ------
+C:\Users\Andrii\PS-Kurs\Lab\Downloads    20  226,1
+C:\Users\Andrii\PS-Kurs\Lab\Pictures      8   21,6
+C:\Users\Andrii\PS-Kurs\Lab\Videos        1     20
+C:\Users\Andrii\PS-Kurs\Lab\Documents    10    0,6
 ```
+
+Щоб порахувати справжні папки, замініть `$lab` на `$HOME`: `"$HOME\Documents", "$HOME\Pictures", ...`. Там, найімовірніше, зручніше буде ГБ.
 
 ### 5. Як назвати функцію
 
@@ -146,11 +163,11 @@ Get-Verb
 ### ❌ Виклик з дужками і комами
 
 ```powershell
-Get-FolderSize("$HOME\Pictures", "MB")
+Get-FolderSize("$lab\Downloads", "GB")
 ```
 
 ```text
-Get-ChildItem : Cannot find path 'C:\Users\Andrii\Pictures MB' because it does not exist.
+Get-ChildItem : Cannot find path 'C:\Users\Andrii\PS-Kurs\Lab\Downloads GB' because it does not exist.
 ```
 
 **Чому:** у PowerShell кома створює список ([урок 14](../04-zminni-ta-typy-danykh/14-chysla-daty-tak-ni.md#1-арифметика)). Обидва значення як один список потрапили в перший параметр `Path`, а оскільки він має тип `[string]`, список склеївся в один рядок через пробіл. Параметр `Unit` нічого не отримав.
@@ -158,7 +175,7 @@ Get-ChildItem : Cannot find path 'C:\Users\Andrii\Pictures MB' because it does n
 ### ✅ Правильно
 
 ```powershell
-Get-FolderSize "$HOME\Pictures" -Unit MB
+Get-FolderSize "$lab\Downloads" -Unit GB
 ```
 
 ---
@@ -168,7 +185,7 @@ Get-FolderSize "$HOME\Pictures" -Unit MB
 У скрипті функцію викликано вище, ніж вона описана:
 
 ```powershell
-Get-FolderSize "$HOME\Pictures"
+Get-FolderSize "$lab\Pictures"
 
 function Get-FolderSize {
     # ...
@@ -193,10 +210,10 @@ operable program.
 ```powershell
 function Get-FolderSize {
     param([string]$Path)
-    $size = [math]::Round((Get-ChildItem $Path -File -Recurse | Measure-Object Length -Sum).Sum / 1GB, 2)
-    Write-Host "$Path : $size ГБ"
+    $size = [math]::Round((Get-ChildItem $Path -File -Recurse | Measure-Object Length -Sum).Sum / 1MB, 1)
+    Write-Host "$Path : $size МБ"
 }
-Get-FolderSize "$HOME\Pictures" | Out-File "$HOME\PS-Kurs\sizes.txt"
+Get-FolderSize "$lab\Pictures" | Out-File "$HOME\PS-Kurs\sizes.txt"
 ```
 
 **Що сталося:** рядок з’явився на екрані, а файл `sizes.txt` порожній.
@@ -210,8 +227,8 @@ Get-FolderSize "$HOME\Pictures" | Out-File "$HOME\PS-Kurs\sizes.txt"
 ```powershell
 function Get-FolderSize {
     param([string]$Path)
-    $size = [math]::Round((Get-ChildItem $Path -File -Recurse | Measure-Object Length -Sum).Sum / 1GB, 2)
-    "$Path : $size ГБ"
+    $size = [math]::Round((Get-ChildItem $Path -File -Recurse | Measure-Object Length -Sum).Sum / 1MB, 1)
+    "$Path : $size МБ"
 }
 ```
 
@@ -267,7 +284,7 @@ Show-Greeting -Name "Олена"
 
 </details>
 
-**Завдання 2.** Напишіть функцію `Get-OldFile` з параметрами `Path` (за замовчуванням «Завантаження») і `Days` (за замовчуванням 180), яка повертає файли, не змінювані довше за `Days` днів. Знайдіть нею файли в «Документах», старші за рік.
+**Завдання 2.** Напишіть функцію `Get-OldFile` з параметрами `Path` (за замовчуванням навчальні «Завантаження») і `Days` (за замовчуванням 180), яка повертає файли, не змінювані довше за `Days` днів. Знайдіть нею файли в навчальній папці `Documents`, старші за рік.
 
 <details>
 <summary>Розв’язок</summary>
@@ -275,14 +292,16 @@ Show-Greeting -Name "Олена"
 ```powershell
 function Get-OldFile {
     param(
-        [string]$Path = "$HOME\Downloads",
+        [string]$Path = "$HOME\PS-Kurs\Lab\Downloads",
         [int]$Days = 180
     )
     $cutoff = (Get-Date).AddDays(-$Days)
     Get-ChildItem $Path -File | Where-Object { $_.LastWriteTime -lt $cutoff }
 }
-Get-OldFile -Path "$HOME\Documents" -Days 365 | Select-Object Name, LastWriteTime
+Get-OldFile -Path "$HOME\PS-Kurs\Lab\Documents" -Days 365 | Select-Object Name, LastWriteTime
 ```
+
+Знайдеться один файл, `Резюме_старе.docx`: функція не заходить у вкладені папки, тому декларації з `Податки` в результаті немає. А `Get-OldFile` без параметрів покаже сім файлів із навчальних «Завантажень», старших за пів року.
 
 Функція повертає самі файли, тож результат можна сортувати, фільтрувати чи передати в `Remove-Item -WhatIf`.
 

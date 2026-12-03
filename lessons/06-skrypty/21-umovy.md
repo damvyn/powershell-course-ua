@@ -265,7 +265,7 @@ if (Test-Path "$HOME\PS-Kurs\Scripts") {
 
 </details>
 
-**Завдання 2.** Створіть скрипт `old-files.ps1`, який запитує, за скільки днів шукати, і показує файли з «Завантажень», не змінювані довше за цей час. Якщо таких немає, хай виведе «Таких файлів немає».
+**Завдання 2.** Створіть скрипт `old-files.ps1`, який запитує, за скільки днів шукати, і показує файли з навчальних «Завантажень», не змінювані довше за цей час. Якщо таких немає, хай виведе «Таких файлів немає».
 
 <details>
 <summary>Розв’язок</summary>
@@ -274,7 +274,7 @@ if (Test-Path "$HOME\PS-Kurs\Scripts") {
 # Старі файли в «Завантаженнях»
 $days = [int](Read-Host "Старші за скільки днів?")
 $cutoff = (Get-Date).AddDays(-$days)
-$oldFiles = Get-ChildItem "$HOME\Downloads" -File | Where-Object { $_.LastWriteTime -lt $cutoff }
+$oldFiles = Get-ChildItem "$HOME\PS-Kurs\Lab\Downloads" -File | Where-Object { $_.LastWriteTime -lt $cutoff }
 
 if ($oldFiles.Count -eq 0) {
     "Таких файлів немає"
@@ -283,6 +283,8 @@ if ($oldFiles.Count -eq 0) {
     $oldFiles | Sort-Object LastWriteTime | Select-Object Name, LastWriteTime
 }
 ```
+
+Перевірте обидві гілки. На відповідь `365` скрипт має знайти 6 файлів, найстаріший — `Архів_документів_2023.zip`. На відповідь `1000` — «Таких файлів немає»: найстаршому навчальному файлу в «Завантаженнях» 700 днів.
 
 </details>
 
@@ -293,8 +295,8 @@ if ($oldFiles.Count -eq 0) {
 
 ```powershell
 # Звіт про місце на диску і великі старі файли в «Завантаженнях»
-$downloads = "$HOME\Downloads"
-$minSize   = 100MB
+$downloads = "$HOME\PS-Kurs\Lab\Downloads"
+$minSize   = 20MB
 $cutoff    = (Get-Date).AddMonths(-6)
 
 # Вільне місце

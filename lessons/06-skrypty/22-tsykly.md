@@ -1,6 +1,6 @@
 # Урок 22. Цикли
 
-⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 21](21-umovy.md)
+⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 21](21-umovy.md), [навчальні файли](../navchalni-faily.md)
 
 ## Що ви вмітимете після уроку
 
@@ -15,23 +15,19 @@
 
 ## Підготовка
 
-Тренуватимемося не на справжніх «Завантаженнях», а на тестовій папці. Скопіюйте й виконайте:
+Тренуватимемося не на справжніх «Завантаженнях», а на [навчальних](../navchalni-faily.md): у них 20 файлів різних типів. Якщо ви вже змінювали навчальні файли, [створіть їх заново](../navchalni-faily.md#повернути-все-як-було). Збережемо шлях у змінну:
 
 ```powershell
-$test = "$HOME\PS-Kurs\Sort"
-New-Item -ItemType Directory -Path $test -Force | Out-Null
-"звіт.pdf", "договір.docx", "фото з моря.jpg", "скрін.PNG", "архів.zip", "setup.exe", "нотатки.txt" |
-    ForEach-Object { New-Item -ItemType File -Path "$test\$_" -Force | Out-Null }
-Get-ChildItem $test
+$test = "$HOME\PS-Kurs\Lab\Downloads"
 ```
 
-Що тут робить `ForEach-Object`, ви дізнаєтеся в розділі 4.
+Після уроку файли в цій папці буде розкладено по підпапках. Щоб повернути все як було, просто створіть навчальні файли ще раз.
 
 ## Пояснення (~15 хв)
 
 ### 1. Для кожного: `foreach`
 
-Візьмемо всі файли з тестової папки і для кожного виведемо назву й розширення:
+Візьмемо всі файли з навчальних «Завантажень» і для кожного виведемо назву й розширення:
 
 ```powershell
 $files = Get-ChildItem $test -File
@@ -41,9 +37,9 @@ foreach ($file in $files) {
 ```
 
 ```text
-setup.exe — розширення .exe
-архів.zip — розширення .zip
-договір.docx — розширення .docx
+player_setup.exe — розширення .exe
+printer_driver.exe — розширення .exe
+screenshot_1.png — розширення .png
 ...
 ```
 
@@ -95,12 +91,17 @@ foreach ($file in Get-ChildItem $test -File) {
 4. `Move-Item` переміщує файл. Поки що з `-WhatIf` він лише показує, що зробив би.
 
 ```text
-What if: Performing the operation "Move File" on target "Item: C:\Users\Andrii\PS-Kurs\Sort\архів.zip Destination:
-C:\Users\Andrii\PS-Kurs\Sort\Архіви\архів.zip".
+What if: Performing the operation "Move File" on target "Item: C:\Users\Andrii\PS-Kurs\Lab\Downloads\screenshot_1.png
+Destination: C:\Users\Andrii\PS-Kurs\Lab\Downloads\Зображення\screenshot_1.png".
 ...
 ```
 
-Зверніть увагу: `скрін.PNG` з великими літерами теж знайшов свою папку. Ключі хеш-таблиці PowerShell порівнює без урахування регістру, тому `.PNG` і `.png` — той самий ключ.
+Таких рядків буде 13: сім документів, три картинки і три архіви. Інсталятори `.exe`, образ `.iso`, відео, презентація і таблиці залишаться на місці: для їхніх розширень у таблиці немає папки.
+
+> [!NOTE]
+> Ключі хеш-таблиці PowerShell порівнює без урахування регістру. Файл `Скрін.PNG` з великими літерами теж потрапив би в «Зображення»: `.PNG` і `.png` — той самий ключ.
+
+Цикл з `-WhatIf` усе одно створив порожні папки `Документи`, `Зображення` і `Архіви`: `New-Item` стоїть до `Move-Item` і виконується по-справжньому. Це не страшно, бо далі файли переміщуватимуться саме туди.
 
 Якщо все правильно, приберіть `-WhatIf` і виконайте цикл ще раз. Перевірте результат: `Get-ChildItem $test -Recurse`.
 
@@ -131,10 +132,15 @@ Get-ChildItem $test -Recurse -File | ForEach-Object { "$($_.Directory.Name)\$($_
 ```
 
 ```text
-Архіви\архів.zip
-Документи\звіт.pdf
+Downloads\player_setup.exe
+Downloads\printer_driver.exe
+...
+Архіви\Архів_документів_2023.zip
+Архіви\Музика.zip
 ...
 ```
+
+Сім файлів залишились у самій `Downloads`, решту розкладено по нових папках.
 
 | | `foreach (...) { }` | `... \| ForEach-Object { }` |
 |---|---|---|
@@ -161,15 +167,15 @@ Get-ChildItem "$HOME\PS-Kurs\Чеки"
 ### ❌ Папки немає, а `Move-Item` «переміщує»
 
 ```powershell
-Move-Item "$test\звіт.pdf" -Destination "$test\Документи"
-Move-Item "$test\договір.docx" -Destination "$test\Документи"
+Move-Item "$test\Бюджет.xlsx" -Destination "$test\Таблиці"
+Move-Item "$test\Звіт_2025.xlsx" -Destination "$test\Таблиці"
 ```
 
 ```text
 Move-Item : Cannot create a file when that file already exists.
 ```
 
-**Що сталося:** папки `Документи` не було. Перша команда **перейменувала** `звіт.pdf` на файл `Документи` без розширення. Друга вже не змогла: файл з такою назвою існує.
+**Що сталося:** папки `Таблиці` не було. Перша команда **перейменувала** `Бюджет.xlsx` на файл `Таблиці` без розширення. Друга вже не змогла: файл з такою назвою існує.
 
 **Чому:** якщо `-Destination` — шлях, якого не існує, `Move-Item` вважає його новою назвою файлу.
 
@@ -178,9 +184,9 @@ Move-Item : Cannot create a file when that file already exists.
 Спершу поверніть файлу назву, а потім створіть папку і перемістіть:
 
 ```powershell
-Rename-Item "$test\Документи" -NewName "звіт.pdf"
-New-Item -ItemType Directory -Path "$test\Документи" -Force | Out-Null
-Move-Item "$test\звіт.pdf" -Destination "$test\Документи"
+Rename-Item "$test\Таблиці" -NewName "Бюджет.xlsx"
+New-Item -ItemType Directory -Path "$test\Таблиці" -Force | Out-Null
+Move-Item "$test\Бюджет.xlsx", "$test\Звіт_2025.xlsx" -Destination "$test\Таблиці"
 ```
 
 У циклі завжди перевіряйте папку через `Test-Path`, як у розділі 2.
@@ -263,34 +269,41 @@ Get-ChildItem $test -File | ForEach-Object { $_.Name } | Out-File "$HOME\PS-Kurs
 
 ## Практика (~10 хв)
 
-**Завдання 1** (легке). Для кожної з папок «Документи», «Зображення», «Відео» виведіть рядок на кшталт `C:\Users\Andrii\Documents: 152 файли`, порахувавши файли разом з вкладеними папками.
+**Завдання 1** (легке). Для кожної з навчальних папок `Documents`, `Pictures` і `Videos` виведіть рядок на кшталт `C:\Users\Andrii\PS-Kurs\Lab\Documents: файлів 10`, порахувавши файли разом з вкладеними папками.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-$folders = "$HOME\Documents", "$HOME\Pictures", "$HOME\Videos"
+$lab = "$HOME\PS-Kurs\Lab"
+$folders = "$lab\Documents", "$lab\Pictures", "$lab\Videos"
 foreach ($folder in $folders) {
     $count = (Get-ChildItem $folder -File -Recurse -ErrorAction SilentlyContinue).Count
-    "${folder}: $count файли"
+    "${folder}: файлів $count"
 }
+```
+
+```text
+C:\Users\Andrii\PS-Kurs\Lab\Documents: файлів 10
+C:\Users\Andrii\PS-Kurs\Lab\Pictures: файлів 8
+C:\Users\Andrii\PS-Kurs\Lab\Videos: файлів 1
 ```
 
 `${folder}` у фігурних дужках потрібен, бо одразу за назвою змінної стоїть двокрапка, і без дужок PowerShell сприйняв би її як частину назви.
 
 </details>
 
-**Завдання 2.** Доповніть тестову сортувалку: додайте в `$targets` розширення `.exe` (папка «Програми») і `.txt` (папка «Документи»), лічильник переміщених файлів і повідомлення наприкінці. Створіть файли заново командами з [підготовки](#підготовка) і запустіть.
+**Завдання 2.** Доповніть сортувалку: додайте в `$targets` розширення `.exe` (папка «Програми») і `.xlsx` (папка «Документи»), лічильник переміщених файлів і повідомлення наприкінці. Спершу [створіть навчальні файли заново](../navchalni-faily.md#повернути-все-як-було), щоб усі файли знову лежали в `Downloads`, а потім запустіть.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-$test = "$HOME\PS-Kurs\Sort"
+$test = "$HOME\PS-Kurs\Lab\Downloads"
 $targets = @{
     ".pdf"  = "Документи"
     ".docx" = "Документи"
-    ".txt"  = "Документи"
+    ".xlsx" = "Документи"
     ".jpg"  = "Зображення"
     ".png"  = "Зображення"
     ".zip"  = "Архіви"
@@ -311,9 +324,15 @@ foreach ($file in Get-ChildItem $test -File) {
 "Переміщено файлів: $moved"
 ```
 
+```text
+Переміщено файлів: 17
+```
+
+У `Downloads` залишаться лише образ `.iso`, відео і презентація.
+
 </details>
 
-**Завдання 3** ⭐. Збережіть сортувалку як скрипт `sort-downloads.ps1`, який працює зі справжньою папкою `$HOME\Downloads`. Хай він спершу покаже, скільки файлів і куди буде переміщено (згрупувавши за назвою папки), і запитає підтвердження. Лише після відповіді «так» переміщує.
+**Завдання 3** ⭐. Збережіть сортувалку як скрипт `sort-downloads.ps1`. Перевірте його на навчальних «Завантаженнях» (створивши їх заново), а потім, якщо захочете, змініть шлях на справжню папку `$HOME\Downloads`. Хай він спершу покаже, скільки файлів і куди буде переміщено (згрупувавши за назвою папки), і запитає підтвердження. Лише після відповіді «так» переміщує.
 
 <details>
 <summary>Підказка</summary>
@@ -327,7 +346,7 @@ foreach ($file in Get-ChildItem $test -File) {
 
 ```powershell
 # Розкладає файли з «Завантажень» по папках за типом
-$source = "$HOME\Downloads"
+$source = "$HOME\PS-Kurs\Lab\Downloads"    # для справжніх: "$HOME\Downloads"
 $targets = @{
     ".pdf"  = "Документи"
     ".docx" = "Документи"

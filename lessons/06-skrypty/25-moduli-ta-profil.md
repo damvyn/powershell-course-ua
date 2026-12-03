@@ -64,10 +64,10 @@ Install-Module ImportExcel -Scope CurrentUser
 1. **NuGet provider is required to continue** — PowerShell просить встановити невеликий компонент, потрібний для завантаження модулів. Введіть `Y` і натисніть **Enter**. Це трапляється лише раз.
 2. **Untrusted repository … Are you sure you want to install the modules from 'PSGallery'?** — PowerShell попереджає, що галерея не позначена як довірена. Якщо ви впевнені в модулі, введіть `Y`.
 
-Після встановлення команди модуля доступні одразу. Збережемо витрати з [уроку 17](../05-robota-z-danymy/17-csv-ta-excel.md#2-читаємо-таблицю-import-csv) у справжній файл Excel:
+Після встановлення команди модуля доступні одразу. Збережемо навчальну таблицю витрат з [уроку 17](../05-robota-z-danymy/17-csv-ta-excel.md#2-читаємо-таблицю-import-csv) у справжній файл Excel:
 
 ```powershell
-Import-Csv "$HOME\PS-Kurs\витрати.csv" | Export-Excel "$HOME\PS-Kurs\витрати.xlsx" -AutoSize -Show
+Import-Csv "$HOME\PS-Kurs\Lab\Documents\Фінанси\витрати.csv" | Export-Excel "$HOME\PS-Kurs\витрати.xlsx" -AutoSize -Show
 ```
 
 - `-AutoSize` підганяє ширину стовпців під вміст;
@@ -124,6 +124,7 @@ notepad $PROFILE
 # Змінні, якими я часто користуюся
 $downloads = "$HOME\Downloads"
 $kurs      = "$HOME\PS-Kurs"
+$lab       = "$HOME\PS-Kurs\Lab"
 
 # Розмір папки
 function Get-FolderSize {
@@ -134,16 +135,26 @@ function Get-FolderSize {
     [PSCustomObject]@{
         Folder = $Path
         Files  = $files.Count
-        SizeGB = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1GB, 2)
+        SizeMB = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1)
     }
 }
 ```
 
+Функцію взято з [уроку 23](23-vlasni-funktsii.md#4-повертаємо-обєкт-а-не-текст), лише за замовчуванням вона тепер рахує справжні «Завантаження».
+
 Збережіть: **Файл** → **Зберегти як** → **Кодування: UTF-8 з BOM** → **Зберегти**. Закрийте PowerShell і відкрийте знову. Тепер одразу працює:
 
 ```powershell
-Get-FolderSize $kurs
+Get-FolderSize $lab
 ```
+
+```text
+Folder                      Files SizeMB
+------                      ----- ------
+C:\Users\Andrii\PS-Kurs\Lab    41  268,6
+```
+
+Якщо ви вже розкладали чи видаляли навчальні файли, числа будуть іншими.
 
 > [!NOTE]
 > - Якщо «Документи» синхронізуються з OneDrive, профіль лежить у папці OneDrive. Шлях завжди показує `$PROFILE`.

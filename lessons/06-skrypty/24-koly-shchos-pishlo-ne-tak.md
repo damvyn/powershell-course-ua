@@ -1,6 +1,6 @@
 # Урок 24. Коли щось пішло не так
 
-⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 23](23-vlasni-funktsii.md)
+⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 23](23-vlasni-funktsii.md), [навчальні файли](../navchalni-faily.md)
 
 ## Що ви вмітимете після уроку
 
@@ -17,13 +17,15 @@
 
 Створіть скрипт `backup.ps1` у папці `Scripts` ([урок 20](20-pershyi-skrypt.md#2-пишемо-скрипт-у-блокноті)) з таким вмістом. Замість `E:` напишіть літеру своєї флешки. Якщо флешки немає, залиште `E:`: так ви побачите помилку, з якою працюватимемо.
 
+Поки ми тренуємося, скрипт копіює навчальну папку `Documents` з [навчальних файлів](../navchalni-faily.md): у ній 10 файлів, тож копія займе секунду і менше мегабайта на флешці. Коли скрипт буде готовий, замініть шлях на `$HOME\Documents`.
+
 ```powershell
 # Копія «Документів» на флешку
 $drive = "E:"
 $date = Get-Date -Format "yyyy-MM-dd"
 $destination = "$drive\Backup\$date"
 
-Copy-Item "$HOME\Documents" -Destination $destination -Recurse
+Copy-Item "$HOME\PS-Kurs\Lab\Documents" -Destination $destination -Recurse
 Write-Host "Копію створено: $destination" -ForegroundColor Green
 ```
 
@@ -36,8 +38,8 @@ Write-Host "Копію створено: $destination" -ForegroundColor Green
 ```text
 Copy-Item : Cannot find drive. A drive with the name 'E' does not exist.
 At C:\Users\Andrii\PS-Kurs\Scripts\backup.ps1:6 char:1
-+ Copy-Item "$HOME\Documents" -Destination $destination -Recurse
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
++ Copy-Item "$HOME\PS-Kurs\Lab\Documents" -Destination $destination -Recurse
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : ObjectNotFound: (E:String) [Copy-Item], DriveNotFoundException
     + FullyQualifiedErrorId : DriveNotFound,Microsoft.PowerShell.Commands.CopyItemCommand
 
@@ -93,7 +95,7 @@ $Error[0]
 
 ```powershell
 try {
-    Copy-Item "$HOME\Documents" -Destination $destination -Recurse -ErrorAction Stop
+    Copy-Item "$HOME\PS-Kurs\Lab\Documents" -Destination $destination -Recurse -ErrorAction Stop
     Write-Host "Копію створено: $destination" -ForegroundColor Green
 }
 catch {
@@ -146,7 +148,7 @@ if (-not (Test-Path "$drive\")) {
 
 try {
     New-Item -ItemType Directory -Path "$drive\Backup" -Force -ErrorAction Stop | Out-Null
-    Copy-Item "$HOME\Documents" -Destination $destination -Recurse -ErrorAction Stop
+    Copy-Item "$HOME\PS-Kurs\Lab\Documents" -Destination $destination -Recurse -ErrorAction Stop
     Write-Host "Копію створено: $destination" -ForegroundColor Green
 }
 catch {
@@ -163,7 +165,7 @@ catch {
 
 ```powershell
 try {
-    Copy-Item "$HOME\Documents" -Destination "E:\Backup" -Recurse
+    Copy-Item "$HOME\PS-Kurs\Lab\Documents" -Destination "E:\Backup" -Recurse
     Write-Host "Копію створено" -ForegroundColor Green
 }
 catch {
@@ -180,7 +182,7 @@ catch {
 Додайте `-ErrorAction Stop` до команд у `try`:
 
 ```powershell
-Copy-Item "$HOME\Documents" -Destination "E:\Backup" -Recurse -ErrorAction Stop
+Copy-Item "$HOME\PS-Kurs\Lab\Documents" -Destination "E:\Backup" -Recurse -ErrorAction Stop
 ```
 
 ---
@@ -188,7 +190,7 @@ Copy-Item "$HOME\Documents" -Destination "E:\Backup" -Recurse -ErrorAction Stop
 ### ❌ `SilentlyContinue` приховав справжню проблему
 
 ```powershell
-Copy-Item "$HOME\Documents" -Destination "E:\Backup" -Recurse -ErrorAction SilentlyContinue
+Copy-Item "$HOME\PS-Kurs\Lab\Documents" -Destination "E:\Backup" -Recurse -ErrorAction SilentlyContinue
 Write-Host "Копію створено" -ForegroundColor Green
 ```
 
@@ -278,14 +280,14 @@ $Error[0].Exception.Message
 
 </details>
 
-**Завдання 2.** Напишіть `try` / `catch`, який читає файл `$HOME\PS-Kurs\нотатки.txt` і виводить кількість рядків, а якщо файлу немає, виводить «Файл не знайдено» жовтим кольором.
+**Завдання 2.** Напишіть `try` / `catch`, який читає навчальний файл `$HOME\PS-Kurs\Lab\Documents\нотатки.txt` і виводить кількість рядків, а якщо файлу немає, виводить «Файл не знайдено» жовтим кольором. Перевірте обидва випадки: для другого допишіть у назву файлу зайву літеру.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
 try {
-    $lines = Get-Content "$HOME\PS-Kurs\нотатки.txt" -Encoding UTF8 -ErrorAction Stop
+    $lines = Get-Content "$HOME\PS-Kurs\Lab\Documents\нотатки.txt" -Encoding UTF8 -ErrorAction Stop
     "Рядків: $($lines.Count)"
 }
 catch {
@@ -293,9 +295,11 @@ catch {
 }
 ```
 
+Для навчального файлу має бути `Рядків: 4`.
+
 </details>
 
-**Завдання 3** ⭐. Доповніть `backup.ps1`: після успішного копіювання хай скрипт порахує, скільки файлів скопійовано, і допише рядок у журнал `$HOME\PS-Kurs\backup-log.txt` у форматі `2026-12-02 20:15 OK 902 файли` або `2026-12-02 20:15 ПОМИЛКА <текст помилки>`.
+**Завдання 3** ⭐. Доповніть `backup.ps1`: після успішного копіювання хай скрипт порахує, скільки файлів скопійовано, і допише рядок у журнал `$HOME\PS-Kurs\backup-log.txt` у форматі `2026-12-02 20:15 OK файлів: 10` або `2026-12-02 20:15 ПОМИЛКА <текст помилки>`.
 
 <details>
 <summary>Розв’язок</summary>
@@ -316,10 +320,10 @@ if (-not (Test-Path "$drive\")) {
 
 try {
     New-Item -ItemType Directory -Path "$drive\Backup" -Force -ErrorAction Stop | Out-Null
-    Copy-Item "$HOME\Documents" -Destination $destination -Recurse -ErrorAction Stop
+    Copy-Item "$HOME\PS-Kurs\Lab\Documents" -Destination $destination -Recurse -ErrorAction Stop
     $count = (Get-ChildItem $destination -File -Recurse).Count
     Write-Host "Копію створено, файлів: $count" -ForegroundColor Green
-    Add-Content $log "$time OK $count файли" -Encoding UTF8
+    Add-Content $log "$time OK файлів: $count" -Encoding UTF8
 }
 catch {
     Write-Host "Не вдалося створити копію: $($_.Exception.Message)" -ForegroundColor Red
