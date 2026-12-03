@@ -15,25 +15,13 @@
 
 ## Підготовка
 
-Створимо файл з витратами за листопад. Скопіюйте всі рядки разом і вставте у вікно PowerShell:
+Таблиця витрат за листопад уже є серед [навчальних файлів](../navchalni-faily.md): `Documents\Фінанси\витрати.csv`. Перейдіть у цю папку, щоб далі писати лише назви файлів:
 
 ```powershell
-New-Item -ItemType Directory -Path "$HOME\PS-Kurs" -Force | Out-Null
-$data = @"
-Date,Category,Description,Amount
-2026-11-02,Продукти,Супермаркет,1250
-2026-11-03,Транспорт,Таксі,180
-2026-11-05,Комунальні,Електроенергія,812
-2026-11-08,Продукти,Супермаркет,640
-2026-11-10,Розваги,Кіно,350
-2026-11-15,Продукти,Ринок,95
-2026-11-18,Транспорт,Пальне,1500
-2026-11-22,Розваги,Кафе,720
-"@
-Set-Content -Path "$HOME\PS-Kurs\витрати.csv" -Value $data -Encoding UTF8
+Set-Location "Lab\Documents\Фінанси"
 ```
 
-`-Force` у `New-Item` означає «створи папку, якщо її ще немає, і не сварися, якщо вже є». `| Out-Null` прибирає зайвий вивід.
+Якщо ви вже змінювали цей файл, [створіть навчальні файли заново](../navchalni-faily.md#повернути-все-як-було). Нові файли, які ви збережете під час уроку, з’являться в цій самій папці.
 
 ## Пояснення (~15 хв)
 
@@ -42,7 +30,7 @@ Set-Content -Path "$HOME\PS-Kurs\витрати.csv" -Value $data -Encoding UTF8
 Відкрийте файл у Блокноті:
 
 ```powershell
-notepad "$HOME\PS-Kurs\витрати.csv"
+notepad витрати.csv
 ```
 
 Це звичайний текстовий файл ([урок 7](../02-faily-ta-papky/07-tekstovi-faily.md)). Перший рядок — **заголовки** стовпців, кожен наступний — один рядок таблиці. Значення розділені комою, звідси й назва: CSV — *comma-separated values*, «значення через кому». Такі файли вміють відкривати Excel, Google Таблиці, банківські застосунки й майже всі програми, що працюють з таблицями.
@@ -52,7 +40,7 @@ notepad "$HOME\PS-Kurs\витрати.csv"
 ### 2. Читаємо таблицю: Import-Csv
 
 ```powershell
-$expenses = Import-Csv "$HOME\PS-Kurs\витрати.csv"
+$expenses = Import-Csv "витрати.csv"
 $expenses
 ```
 
@@ -124,7 +112,7 @@ Category   Total
 > У Windows PowerShell 5.1 `Export-Csv` без `-Encoding` записує файл у кодуванні ASCII, у якому немає українських літер: замість «Продукти» у файлі буде `????????`. Тому **завжди** додавайте `-Encoding UTF8`.
 
 ```powershell
-$byCategory | Export-Csv "$HOME\PS-Kurs\підсумок.csv" -NoTypeInformation -Encoding UTF8 -UseCulture
+$byCategory | Export-Csv "підсумок.csv" -NoTypeInformation -Encoding UTF8 -UseCulture
 ```
 
 Що означає кожен параметр:
@@ -150,13 +138,13 @@ $byCategory | Export-Csv "$HOME\PS-Kurs\підсумок.csv" -NoTypeInformation
 Відкрийте результат в Excel, наче подвійним клацанням ([урок 5](../02-faily-ta-papky/05-perekhodymo-papkamy.md#5-відкрити-файл-чи-папку-invoke-item)):
 
 ```powershell
-Invoke-Item "$HOME\PS-Kurs\підсумок.csv"
+Invoke-Item "підсумок.csv"
 ```
 
 Ви побачите акуратну таблицю з двома стовпцями. Якщо Excel не встановлено, файл відкриється в іншій програмі для таблиць або в Блокноті.
 
 > [!NOTE]
-> Файл `витрати.csv` ми лишили з комами: його читає PowerShell, а `Import-Csv` за замовчуванням чекає саме кому. `-UseCulture` потрібен тоді, коли файл відкриватиме Excel. Щоб прочитати файл з крапкою з комою, додайте той самий параметр: `Import-Csv "$HOME\PS-Kurs\підсумок.csv" -UseCulture`.
+> Файл `витрати.csv` ми лишили з комами: його читає PowerShell, а `Import-Csv` за замовчуванням чекає саме кому. `-UseCulture` потрібен тоді, коли файл відкриватиме Excel. Щоб прочитати файл з крапкою з комою, додайте той самий параметр: `Import-Csv "підсумок.csv" -UseCulture`.
 
 ### 5. Дописуємо новий запис
 
@@ -168,10 +156,10 @@ Invoke-Item "$HOME\PS-Kurs\підсумок.csv"
     Category    = "Розваги"
     Description = "Театр"
     Amount      = 600
-} | Export-Csv "$HOME\PS-Kurs\витрати.csv" -Append -NoTypeInformation -Encoding UTF8
+} | Export-Csv "витрати.csv" -Append -NoTypeInformation -Encoding UTF8
 ```
 
-Перевірте: `Import-Csv "$HOME\PS-Kurs\витрати.csv" | Select-Object -Last 2`.
+Перевірте: `Import-Csv "витрати.csv" | Select-Object -Last 2`.
 
 > [!CAUTION]
 > Без `-Append` команда `Export-Csv` мовчки **замінить** весь файл одним новим рядком. Дописуючи, вказуйте те саме кодування й той самий розділювач, що й у файлі.
@@ -201,8 +189,8 @@ Import-Csv "$HOME\Documents\таблиця.csv" -UseCulture
 ### ❌ Знаки питання замість українських літер
 
 ```powershell
-$byCategory | Export-Csv "$HOME\PS-Kurs\підсумок.csv" -NoTypeInformation -UseCulture
-Get-Content "$HOME\PS-Kurs\підсумок.csv"
+$byCategory | Export-Csv "підсумок.csv" -NoTypeInformation -UseCulture
+Get-Content "підсумок.csv"
 ```
 
 ```text
@@ -218,7 +206,7 @@ Get-Content "$HOME\PS-Kurs\підсумок.csv"
 Запишіть файл ще раз з `-Encoding UTF8`:
 
 ```powershell
-$byCategory | Export-Csv "$HOME\PS-Kurs\підсумок.csv" -NoTypeInformation -Encoding UTF8 -UseCulture
+$byCategory | Export-Csv "підсумок.csv" -NoTypeInformation -Encoding UTF8 -UseCulture
 ```
 
 > [!NOTE]
@@ -237,7 +225,7 @@ $byCategory | Export-Csv "$HOME\PS-Kurs\підсумок.csv" -NoTypeInformation
 Додайте `-UseCulture` (або `-Delimiter ';'`):
 
 ```powershell
-$byCategory | Export-Csv "$HOME\PS-Kurs\підсумок.csv" -NoTypeInformation -Encoding UTF8 -UseCulture
+$byCategory | Export-Csv "підсумок.csv" -NoTypeInformation -Encoding UTF8 -UseCulture
 ```
 
 ---
@@ -245,8 +233,8 @@ $byCategory | Export-Csv "$HOME\PS-Kurs\підсумок.csv" -NoTypeInformation
 ### ❌ Зайвий рядок #TYPE
 
 ```powershell
-$byCategory | Export-Csv "$HOME\PS-Kurs\підсумок.csv" -Encoding UTF8 -UseCulture
-Get-Content "$HOME\PS-Kurs\підсумок.csv" -Encoding UTF8 -TotalCount 2
+$byCategory | Export-Csv "підсумок.csv" -Encoding UTF8 -UseCulture
+Get-Content "підсумок.csv" -Encoding UTF8 -TotalCount 2
 ```
 
 ```text
@@ -336,13 +324,15 @@ Date       Category   Description    Amount
 
 ## Практика (~10 хв)
 
+Виконуйте завдання в папці з таблицею витрат (`Set-Location "$HOME\PS-Kurs\Lab\Documents\Фінанси"`).
+
 **Завдання 1** (легке). Прочитайте `витрати.csv` і виведіть лише записи категорії «Транспорт», а потім суму витрат на транспорт.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-$expenses = Import-Csv "$HOME\PS-Kurs\витрати.csv"
+$expenses = Import-Csv "витрати.csv"
 $transport = $expenses | Where-Object { $_.Category -eq "Транспорт" }
 $transport
 ($transport | Measure-Object Amount -Sum).Sum
@@ -356,17 +346,17 @@ $transport
 <summary>Розв’язок</summary>
 
 ```powershell
-$expenses = Import-Csv "$HOME\PS-Kurs\витрати.csv"
+$expenses = Import-Csv "витрати.csv"
 $expenses |
     Where-Object { [int]$_.Amount -gt 500 } |
     Sort-Object { [int]$_.Amount } -Descending |
-    Export-Csv "$HOME\PS-Kurs\великі-витрати.csv" -NoTypeInformation -Encoding UTF8 -UseCulture
-Invoke-Item "$HOME\PS-Kurs\великі-витрати.csv"
+    Export-Csv "великі-витрати.csv" -NoTypeInformation -Encoding UTF8 -UseCulture
+Invoke-Item "великі-витрати.csv"
 ```
 
 </details>
 
-**Завдання 3** ⭐. Збережіть у файл `файли.csv` для Excel список файлів з «Завантажень»: назва, розмір у МБ з одним знаком після коми і дата зміни у форматі `yyyy-MM-dd`. Відкрийте його в Excel.
+**Завдання 3** ⭐. Збережіть у файл `файли.csv` для Excel список файлів з навчальних «Завантажень»: назва, розмір у МБ з одним знаком після коми і дата зміни у форматі `yyyy-MM-dd`. Відкрийте його в Excel.
 
 <details>
 <summary>Підказка</summary>
@@ -379,12 +369,12 @@ Invoke-Item "$HOME\PS-Kurs\великі-витрати.csv"
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-ChildItem "$HOME\Downloads" -File |
+Get-ChildItem "$HOME\PS-Kurs\Lab\Downloads" -File |
     Select-Object Name,
                   @{ Name = "SizeMB";   Expression = { [math]::Round($_.Length / 1MB, 1) } },
                   @{ Name = "Modified"; Expression = { $_.LastWriteTime.ToString("yyyy-MM-dd") } } |
-    Export-Csv "$HOME\PS-Kurs\файли.csv" -NoTypeInformation -Encoding UTF8 -UseCulture
-Invoke-Item "$HOME\PS-Kurs\файли.csv"
+    Export-Csv "файли.csv" -NoTypeInformation -Encoding UTF8 -UseCulture
+Invoke-Item "файли.csv"
 ```
 
 </details>

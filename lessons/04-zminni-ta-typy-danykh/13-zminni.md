@@ -1,6 +1,6 @@
 # Урок 13. Змінні
 
-⏱ ~30 хв · Рівень: початковий · Потрібно: [модуль 3](../03-obyekty-ta-konveyer/README.md)
+⏱ ~30 хв · Рівень: початковий · Потрібно: [модуль 3](../03-obyekty-ta-konveyer/README.md), [навчальні файли](../navchalni-faily.md)
 
 ## Що ви вмітимете після уроку
 
@@ -19,10 +19,10 @@
 
 **Змінна** — це назва, під якою PowerShell запам’ятовує значення. Як підписана коробка: кладете в неї щось один раз, а потім звертаєтеся до вмісту за підписом.
 
-Назва змінної завжди починається зі знака `$`. Значення кладуть знаком `=`:
+Назва змінної завжди починається зі знака `$`. Значення кладуть знаком `=`. Збережемо шлях до навчальних «Завантажень» з [навчальних файлів](../navchalni-faily.md):
 
 ```powershell
-$downloads = "$HOME\Downloads"
+$downloads = "$HOME\PS-Kurs\Lab\Downloads"
 ```
 
 Тепер `$downloads` означає шлях до «Завантажень». Щоб подивитися значення, просто введіть назву змінної:
@@ -32,8 +32,11 @@ $downloads
 ```
 
 ```text
-C:\Users\Andrii\Downloads
+C:\Users\Andrii\PS-Kurs\Lab\Downloads
 ```
+
+> [!TIP]
+> Коли захочете навести лад у справжніх «Завантаженнях», досить змінити лише цей рядок: `$downloads = "$HOME\Downloads"`. Усі команди нижче працюватимуть без змін.
 
 Використовуємо в команді замість довгого шляху:
 
@@ -46,10 +49,10 @@ Get-ChildItem $downloads -File
 
 ### 2. Збережемо всі значення для прибирання
 
-Пам’ятаєте умову з [уроку 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#3-кілька-умов--and--or--not): файли, більші за 100 МБ, які не змінювали понад пів року? Збережемо обидві межі:
+Пам’ятаєте умову з [уроку 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#3-кілька-умов--and--or--not): файли, більші за 20 МБ, які не змінювали понад пів року? Збережемо обидві межі:
 
 ```powershell
-$minSize = 100MB
+$minSize = 20MB
 $cutoff = (Get-Date).AddMonths(-6)
 ```
 
@@ -60,7 +63,7 @@ $cutoff
 ```
 
 ```text
-25 травня 2026 р. 21:30:12
+24 травня 2026 р. 12:35:12
 ```
 
 Тепер довга команда з [уроку 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#3-кілька-умов--and--or--not) читається майже як речення:
@@ -69,13 +72,21 @@ $cutoff
 Get-ChildItem $downloads -File | Where-Object { ($_.Length -gt $minSize) -and ($_.LastWriteTime -lt $cutoff) }
 ```
 
-Хочете іншу межу, наприклад 500 МБ? Змініть лише змінну, команду переписувати не треба:
+Результат той самий, що в [уроці 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#3-кілька-умов--and--or--not): п’ять файлів, від `printer_driver.exe` до `Музика.zip`.
+
+Хочете іншу межу, наприклад 30 МБ? Змініть лише змінну, команду переписувати не треба:
 
 ```powershell
-$minSize = 500MB
+$minSize = 30MB
 ```
 
-Нове значення просто замінює старе.
+Нове значення просто замінює старе. Виконайте команду з `Get-ChildItem` ще раз (стрілка **↑** двічі): тепер залишиться лише `Windows11.iso` на 40 МБ. Відео на рівно 30 МБ умову «більше за 30 МБ» не проходить.
+
+Поверніть межу назад, вона знадобиться далі:
+
+```powershell
+$minSize = 20MB
+```
 
 ### 3. Змінна зберігає результат команди
 
@@ -89,8 +100,8 @@ $bigFiles = Get-ChildItem $downloads -File | Where-Object { ($_.Length -gt $minS
 
 ```powershell
 $bigFiles                                              # показати знайдені файли
-$bigFiles.Count                                        # скільки їх
-($bigFiles | Measure-Object Length -Sum).Sum / 1GB     # скільки ГБ займають
+$bigFiles.Count                                        # скільки їх: 5
+($bigFiles | Measure-Object Length -Sum).Sum / 1MB     # скільки МБ займають: 145
 $bigFiles | Sort-Object Length -Descending | Select-Object -First 3
 ```
 
@@ -125,7 +136,7 @@ $bigFiles | Sort-Object Length -Descending | Select-Object -First 3
 ### ❌ Забули `$`
 
 ```powershell
-downloads = "$HOME\Downloads"
+downloads = "$HOME\PS-Kurs\Lab\Downloads"
 ```
 
 ```text
@@ -138,7 +149,7 @@ operable program.
 ### ✅ Правильно
 
 ```powershell
-$downloads = "$HOME\Downloads"
+$downloads = "$HOME\PS-Kurs\Lab\Downloads"
 ```
 
 ---
@@ -146,11 +157,11 @@ $downloads = "$HOME\Downloads"
 ### ❌ Помилка в назві змінної
 
 ```powershell
-$minSize = 100MB
+$minSize = 20MB
 Get-ChildItem $downloads -File | Where-Object { $_.Length -gt $minSise }
 ```
 
-**Що сталося:** команда вивела **всі** файли, а не лише великі. Жодної помилки.
+**Що сталося:** команда вивела **всі** 20 файлів, а не лише шість великих. Жодної помилки.
 
 **Чому:** змінної `$minSise` (з «s» замість «z») не існує. PowerShell мовчки підставив замість неї `$null` («нічого»), а будь-який розмір файлу більший за «нічого».
 
@@ -160,7 +171,7 @@ Get-ChildItem $downloads -File | Where-Object { $_.Length -gt $minSise }
 
 ```powershell
 $minSise        # порожньо: такої змінної немає
-$minSize        # 104857600
+$minSize        # 20971520
 ```
 
 > [!TIP]
@@ -191,7 +202,7 @@ $minSize        # 104857600
 
 ## Перевір себе (~5 хв)
 
-1. Що зберігається в змінній після `$f = Get-ChildItem $HOME\Downloads -File`: текст з екрана чи об’єкти?
+1. Що зберігається в змінній після `$f = Get-ChildItem $downloads -File`: текст з екрана чи об’єкти?
 2. Чому після `$bigFiles = ...` на екрані нічого не з’являється?
 3. Ви видалили половину файлів, але `$bigFiles.Count` показує стару кількість. Чому?
 4. Що підставить PowerShell, якщо назву змінної написано з помилкою?
@@ -210,47 +221,65 @@ $minSize        # 104857600
 
 ## Практика (~10 хв)
 
-**Завдання 1** (легке). Створіть змінну `$docs` зі шляхом до папки «Документи» і виведіть за її допомогою лише файли `.docx` у цій папці.
+**Завдання 1** (легке). Створіть змінну `$docs` зі шляхом до навчальної папки `Documents` і виведіть за її допомогою лише файли `.docx` у цій папці (без вкладених папок).
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-$docs = "$HOME\Documents"
+$docs = "$HOME\PS-Kurs\Lab\Documents"
 Get-ChildItem $docs -Filter *.docx
 ```
 
-Якщо «Документи» в OneDrive: `$docs = [Environment]::GetFolderPath('MyDocuments')` ([урок 5](../02-faily-ta-papky/05-perekhodymo-papkamy.md#-робочий-стіл-або-документи-не-там)).
+Має знайтися один файл: `Резюме_старе.docx`. Звіти лежать у вкладеній папці `Звіти`, тому без `-Recurse` вони не потрапили до списку.
+
+Для справжніх документів: `$docs = "$HOME\Documents"`, а якщо «Документи» в OneDrive, `$docs = [Environment]::GetFolderPath('MyDocuments')` ([урок 5](../02-faily-ta-papky/05-perekhodymo-papkamy.md#-робочий-стіл-або-документи-не-там)).
 
 </details>
 
-**Завдання 2.** Збережіть у змінну `$newFiles` усі файли з «Завантажень», завантажені за останні 7 днів. Потім окремими командами виведіть їх кількість і назву найбільшого з них.
+**Завдання 2.** Збережіть у змінну `$newFiles` усі файли з навчальних «Завантажень», завантажені за останні 7 днів. Потім окремими командами виведіть їх кількість і назву найбільшого з них.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-$downloads = "$HOME\Downloads"
+$downloads = "$HOME\PS-Kurs\Lab\Downloads"
 $newFiles = Get-ChildItem $downloads -File | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-7) }
 $newFiles.Count
 ($newFiles | Sort-Object Length -Descending | Select-Object -First 1).Name
 ```
 
+```text
+4
+screenshot_2.png
+```
+
+Якщо навчальні файли створено кілька днів тому, кількість може бути меншою.
+
 </details>
 
-**Завдання 3** ⭐. Порахуйте, скільки місця в гігабайтах звільниться, якщо видалити з «Завантажень» усі файли, старші за рік. Межу «рік тому» збережіть у змінну `$cutoff`, знайдені файли — у `$oldFiles`. Перевірте видалення з `-WhatIf`, але не видаляйте.
+**Завдання 3** ⭐. Порахуйте, скільки місця в мегабайтах звільниться, якщо видалити з навчальних «Завантажень» усі файли, старші за рік. Межу «рік тому» збережіть у змінну `$cutoff`, знайдені файли — у `$oldFiles`. Перевірте видалення з `-WhatIf`, але не видаляйте.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-$downloads = "$HOME\Downloads"
+$downloads = "$HOME\PS-Kurs\Lab\Downloads"
 $cutoff = (Get-Date).AddYears(-1)
 $oldFiles = Get-ChildItem $downloads -File | Where-Object { $_.LastWriteTime -lt $cutoff }
 $oldFiles.Count
-($oldFiles | Measure-Object Length -Sum).Sum / 1GB
+($oldFiles | Measure-Object Length -Sum).Sum / 1MB
 $oldFiles | Remove-Item -WhatIf
 ```
+
+```text
+6
+119,302734375
+What if: Performing the operation "Remove File" on target "C:\Users\Andrii\PS-Kurs\Lab\Downloads\printer_driver.exe".
+...
+```
+
+Старших за рік файлів шість, разом майже 120 МБ.
 
 Змінну з файлами можна передати конвеєром будь-якій команді, як результат звичайної команди.
 

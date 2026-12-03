@@ -119,12 +119,12 @@ PSProvider   : Microsoft.PowerShell.Core\Registry
 Якщо ви часто працюєте з глибоко вкладеною папкою, можна створити для неї коротку назву:
 
 ```powershell
-New-PSDrive -Name Kurs -PSProvider FileSystem -Root "$HOME\PS-Kurs"
+New-PSDrive -Name Kurs -PSProvider FileSystem -Root "$HOME\PS-Kurs\Lab"
 Set-Location Kurs:
 Get-ChildItem
 ```
 
-Запрошення тепер виглядає як `PS Kurs:\>`.
+Запрошення тепер виглядає як `PS Kurs:\>`, а `Get-ChildItem` показує вміст [навчальної папки](../navchalni-faily.md): `Desktop`, `Documents`, `Downloads` тощо. Тепер замість `$HOME\PS-Kurs\Lab\Documents\Рецепти` досить написати `Kurs:\Documents\Рецепти`.
 
 > [!NOTE]
 > Такий диск існує лише у поточному вікні PowerShell і видно його тільки в PowerShell (у Провіднику він не з’являється). Після закриття вікна він зникає, а файли в папці, звісно, залишаються.
@@ -258,13 +258,13 @@ ii $env:TEMP
 
 </details>
 
-**Завдання 3** ⭐. Створіть диск `Kurs:` для папки `PS-Kurs`, перейдіть на нього і виведіть лише текстові файли з [уроку 7](07-tekstovi-faily.md). Потім, не змінюючи нічого, подивіться список програм в автозапуску вашого користувача.
+**Завдання 3** ⭐. Створіть диск `Kurs:` для навчальної папки `PS-Kurs\Lab`, перейдіть на нього і виведіть лише текстові файли, які ви створили в [уроці 7](07-tekstovi-faily.md#1-записуємо-у-файл-set-content). Потім, не змінюючи нічого, подивіться список програм в автозапуску вашого користувача.
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-New-PSDrive -Name Kurs -PSProvider FileSystem -Root "$HOME\PS-Kurs"
+New-PSDrive -Name Kurs -PSProvider FileSystem -Root "$HOME\PS-Kurs\Lab"
 Set-Location Kurs:
 Get-ChildItem *.txt
 Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"

@@ -1,6 +1,6 @@
 # Урок 9. Усе є об’єктом
 
-⏱ ~30 хв · Рівень: початковий · Потрібно: [модуль 2](../02-faily-ta-papky/README.md), папка `PS-Kurs` з файлами з [уроку 7](../02-faily-ta-papky/07-tekstovi-faily.md)
+⏱ ~30 хв · Рівень: початковий · Потрібно: [модуль 2](../02-faily-ta-papky/README.md), [навчальні файли](../navchalni-faily.md)
 
 ## Що ви вмітимете після уроку
 
@@ -31,16 +31,16 @@
 
 ### 2. Що всередині: Get-Member
 
-Перед початком перейдіть у робочу папку:
+Перед початком перейдіть у папку з [навчальними файлами](../navchalni-faily.md):
 
 ```powershell
-Set-Location $HOME\PS-Kurs
+Set-Location $HOME\PS-Kurs\Lab
 ```
 
-Отримаємо один файл командою `Get-Item` і подивимось, що в ньому є:
+Отримаємо один файл, договір оренди із «Завантажень», командою `Get-Item` і подивимось, що в ньому є:
 
 ```powershell
-Get-Item покупки.txt | Get-Member
+Get-Item Downloads\Договір_оренди.pdf | Get-Member
 ```
 
 ```text
@@ -70,26 +70,28 @@ Name              Property       string Name {get;}
 > [!TIP]
 > Список довгий. Щоб побачити лише властивості, додайте `-MemberType Property`:
 > ```powershell
-> Get-Item покупки.txt | Get-Member -MemberType Property
+> Get-Item Downloads\Договір_оренди.pdf | Get-Member -MemberType Property
 > ```
 
-Символ `|` (конвеєр) ви вже бачили в уроці 7. Тут він передає файл команді `Get-Member`. Докладно про конвеєр — у наступному уроці.
+Символ `|` (конвеєр) ви вже бачили в [уроці 7](../02-faily-ta-papky/07-tekstovi-faily.md#6-шукаємо-текст-у-файлах-select-string). Тут він передає файл команді `Get-Member`. Докладно про конвеєр — у наступному уроці.
 
 ### 3. Беремо одне значення: крапка
 
 Щоб дістати властивість, візьміть команду в **круглі дужки** і через крапку допишіть назву властивості:
 
 ```powershell
-(Get-Item покупки.txt).Length          # розмір у байтах
-(Get-Item покупки.txt).LastWriteTime   # коли змінювали
-(Get-Item покупки.txt).Extension       # розширення
+(Get-Item Downloads\Договір_оренди.pdf).Length          # розмір у байтах
+(Get-Item Downloads\Договір_оренди.pdf).LastWriteTime   # коли змінювали
+(Get-Item Downloads\Договір_оренди.pdf).Extension       # розширення
 ```
 
 ```text
-52
-24 листопада 2026 р. 12:41:07
-.txt
+839680
+25 жовтня 2026 р. 12:41:07
+.pdf
 ```
+
+Договір займає 839 680 байтів, тобто 820 КБ. Дата у вас буде інша: навчальні файли «змінено» за певну кількість днів до того дня, коли ви їх створили, і цей договір — за 30 днів.
 
 Дужки потрібні, щоб PowerShell **спочатку виконав команду**, а вже потім узяв властивість з її результату. Як у математиці: `(2 + 3) * 4`.
 
@@ -196,7 +198,7 @@ function, script file, or operable program.
 ### ❌ Помилка в назві властивості
 
 ```powershell
-(Get-Item покупки.txt).Size
+(Get-Item Downloads\Договір_оренди.pdf).Size
 ```
 
 **Що сталося:** нічого. Порожній рядок, жодної помилки.
@@ -208,8 +210,8 @@ function, script file, or operable program.
 Якщо результат порожній, перевірте назву через `Get-Member`:
 
 ```powershell
-Get-Item покупки.txt | Get-Member -MemberType Property
-(Get-Item покупки.txt).Length
+Get-Item Downloads\Договір_оренди.pdf | Get-Member -MemberType Property
+(Get-Item Downloads\Договір_оренди.pdf).Length
 ```
 
 ## Підсумок
@@ -226,7 +228,7 @@ Get-Item покупки.txt | Get-Member -MemberType Property
 1. Чим відрізняється властивість від методу? Наведіть по прикладу.
 2. Що покаже `Get-Member` у рядку `TypeName`?
 3. Чому `(Get-Date).AddDays` не повертає дату?
-4. Навіщо круглі дужки в `(Get-Item покупки.txt).Length`?
+4. Навіщо круглі дужки в `(Get-Item Downloads\Договір_оренди.pdf).Length`?
 5. Ви написали `(Get-Item звіт.docx).Lenght` і отримали порожній результат. Що сталося?
 
 <details>
@@ -273,7 +275,7 @@ Get-Item покупки.txt | Get-Member -MemberType Property
 
 </details>
 
-**Завдання 3** ⭐. Для файлу `покупки.txt` з папки `PS-Kurs` виведіть:
+**Завдання 3** ⭐. Для навчального файлу `Documents\нотатки.txt` (спершу `Set-Location $HOME\PS-Kurs\Lab`) виведіть:
 
 1. дату його **створення** (не зміни);
 2. повну назву папки, у якій він лежить.
@@ -284,9 +286,14 @@ Get-Item покупки.txt | Get-Member -MemberType Property
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-Item покупки.txt | Get-Member -MemberType Property
-(Get-Item покупки.txt).CreationTime
-(Get-Item покупки.txt).DirectoryName
+Get-Item Documents\нотатки.txt | Get-Member -MemberType Property
+(Get-Item Documents\нотатки.txt).CreationTime
+(Get-Item Documents\нотатки.txt).DirectoryName
+```
+
+```text
+24 листопада 2026 р. 12:30:02
+C:\Users\Andrii\PS-Kurs\Lab\Documents
 ```
 
 `DirectoryName` повертає шлях до папки текстом. Є ще властивість `Directory`: вона повертає саму папку як об’єкт.

@@ -14,6 +14,8 @@
 
 Спершу виконайте все самостійно і лише потім розгортайте відповіді. Якщо помилилися, поверніться до уроку, вказаного в дужках.
 
+Завдання з файлами виконуйте на [навчальних файлах](../navchalni-faily.md). Якщо ви їх змінювали, [створіть їх заново](../navchalni-faily.md#повернути-все-як-було).
+
 ### Питання
 
 **1.** Яка команда покаже лише **методи** об’єкта дати? *([урок 9](09-use-ye-obyektom.md#2-що-всередині-get-member))*
@@ -35,7 +37,7 @@ Get-ChildItem -Recurse | Where-Object { $_.Length > 1GB }
 **5.** Чому ця команда видає помилку замість загального розміру файлів? *([урок 12](12-vyvid-i-pidrakhunky.md#1-таблиця-чи-список-format-table-format-list))*
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File | Format-Table Name, Length | Measure-Object Length -Sum
+Get-ChildItem $HOME\PS-Kurs\Lab\Downloads -File | Format-Table Name, Length | Measure-Object Length -Sum
 ```
 
 <details>
@@ -45,7 +47,7 @@ Get-ChildItem $HOME\Downloads -File | Format-Table Name, Length | Measure-Object
 2. Опис методу (`OverloadDefinitions`), а не дату: метод викликано без дужок і без значення. Правильно, наприклад, `(Get-Date).AddMonths(1)`.
 3. Порядок команд: спочатку взято 5 перших файлів за абеткою, а потім відсортовано лише їх. Правильно: `Get-ChildItem | Sort-Object LastWriteTime | Select-Object -First 5`.
 4. `>` — це запис у файл, а не «більше». Розміри записалися у файл `1GB`, а фільтр нічого не пропустив. Правильно: `-gt 1GB`.
-5. `Format-Table` перетворив файли на службові об’єкти для екрана, у яких немає `Length`. `Format-Table` ставлять лише в кінець: `Get-ChildItem $HOME\Downloads -File | Measure-Object Length -Sum`.
+5. `Format-Table` перетворив файли на службові об’єкти для екрана, у яких немає `Length`. `Format-Table` ставлять лише в кінець: `Get-ChildItem $HOME\PS-Kurs\Lab\Downloads -File | Measure-Object Length -Sum`.
 
 </details>
 
@@ -80,17 +82,17 @@ Get-ChildItem C:\Windows -File | Sort-Object Length | Select-Object -First 10 -P
 
 </details>
 
-**Завдання 3.** Знайдіть у «Документах» (разом із вкладеними папками) усі файли Word (`.docx`), змінені за останні 30 днів. *([урок 11](11-filtruyemo-dani.md#1-where-object-і-_))*
+**Завдання 3.** Знайдіть у всій навчальній папці `PS-Kurs\Lab` (разом із вкладеними папками) усі файли Word (`.docx`), змінені за останні 30 днів. *([урок 11](11-filtruyemo-dani.md#1-where-object-і-_))*
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-ChildItem $HOME\Documents -Filter *.docx -Recurse |
+Get-ChildItem $HOME\PS-Kurs\Lab -Filter *.docx -Recurse |
     Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-30) }
 ```
 
-Якщо «Документи» у вас в OneDrive, замініть шлях на `$HOME\OneDrive\Documents`.
+З шести документів Word знайдеться лише один: `Програма_конференції.docx` у `Downloads`. Решта старші за місяць.
 
 </details>
 
@@ -108,17 +110,19 @@ Get-Process -Name chrome | Measure-Object -Property WorkingSet -Sum
 
 </details>
 
-**Завдання 5.** Покажіть у вікні `Out-GridView` 20 найбільших файлів з «Завантажень»: назва, розмір у МБ (округлений до цілого) і дата зміни. *([уроки 10](10-konveyer.md#3-обираємо-select-object) і [12](12-vyvid-i-pidrakhunky.md#5-розмір-у-мегабайтах-обчислюваний-стовпець))*
+**Завдання 5.** Покажіть у вікні `Out-GridView` 10 найбільших файлів з навчальних «Завантажень»: назва, розмір у МБ (округлений до цілого) і дата зміни. *([уроки 10](10-konveyer.md#3-обираємо-select-object) і [12](12-vyvid-i-pidrakhunky.md#5-розмір-у-мегабайтах-обчислюваний-стовпець))*
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-Get-ChildItem $HOME\Downloads -File |
+Get-ChildItem $HOME\PS-Kurs\Lab\Downloads -File |
     Sort-Object Length -Descending |
-    Select-Object -First 20 Name, @{ Name = "МБ"; Expression = { [math]::Round($_.Length / 1MB) } }, LastWriteTime |
+    Select-Object -First 10 Name, @{ Name = "SizeMB"; Expression = { [math]::Round($_.Length / 1MB) } }, LastWriteTime |
     Out-GridView
 ```
+
+Першим у вікні буде `Фото_з_весілля.zip` на 50 МБ, останнім — `screenshot_1.png`, який після округлення до цілого займає 1 МБ.
 
 </details>
 

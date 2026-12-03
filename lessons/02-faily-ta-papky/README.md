@@ -15,7 +15,9 @@
 Спершу виконайте все самостійно і лише потім розгортайте відповіді. Якщо помилилися, поверніться до уроку, вказаного в дужках.
 
 > [!WARNING]
-> Практичні завдання створюють і видаляють файли. Виконуйте їх лише в папці `PS-Kurs`: перед початком запустіть `Set-Location $HOME\PS-Kurs`.
+> Практичні завдання створюють і видаляють файли. Виконуйте їх лише в папці з [навчальними файлами](../navchalni-faily.md): перед початком запустіть `Set-Location $HOME\PS-Kurs\Lab`.
+>
+> В [уроці 6](06-stvoryuyemo-kopiyuyemo-vydalyayemo.md#3-переміщуємо-і-перейменовуємо-move-item-rename-item) ви переміщували й видаляли деякі навчальні файли, тому перед тестом [створіть їх заново](../navchalni-faily.md#повернути-все-як-було).
 
 ### Питання
 
@@ -46,30 +48,30 @@ Set-Content -Path "лист.txt" -Value "Шановний клієнте"
 
 ### Практичні завдання
 
-**Завдання 1.** Перейдіть у папку «Завантаження» і виведіть лише ZIP-архіви, що там лежать. Потім поверніться в `PS-Kurs` і перевірте, де ви, командою `Get-Location`. *([урок 5](05-perekhodymo-papkamy.md#2-де-я-зараз-і-як-перейти-в-іншу-папку))*
+**Завдання 1.** Перейдіть у навчальні «Завантаження» (`Downloads`) і виведіть лише ZIP-архіви, що там лежать. Потім поверніться на рівень вище, у `Lab`, і перевірте, де ви, командою `Get-Location`. *([урок 5](05-perekhodymo-papkamy.md#2-де-я-зараз-і-як-перейти-в-іншу-папку))*
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
-Set-Location $HOME\Downloads
+Set-Location $HOME\PS-Kurs\Lab\Downloads
 Get-ChildItem *.zip
-Set-Location $HOME\PS-Kurs
+Set-Location ..
 Get-Location
 ```
 
+Має бути три архіви: `Архів_документів_2023.zip`, `Музика.zip` і `Фото_з_весілля.zip`. `Get-Location` покаже `C:\Users\<ім’я>\PS-Kurs\Lab`.
+
 </details>
 
-**Завдання 2.** Створіть папку `Домашнє\Квитанції` і в ній три порожні файли: `газ.pdf`, `світло.pdf`, `вода.pdf`. Скопіюйте всю папку `Домашнє` разом із вмістом у `Домашнє-резерв` і перевірте, що файли в копії є. *([урок 6](06-stvoryuyemo-kopiyuyemo-vydalyayemo.md#2-копіюємо-copy-item))*
+**Завдання 2.** Створіть папку `Домашнє\Квитанції` і скопіюйте в неї з `Downloads` три файли: `Квитанція_газ.pdf`, `Рахунок_листопад.pdf` і `Договір_оренди.pdf`. Потім скопіюйте всю папку `Домашнє` разом із вмістом у `Домашнє-резерв` і перевірте, що файли в копії є. *([урок 6](06-stvoryuyemo-kopiyuyemo-vydalyayemo.md#2-копіюємо-copy-item))*
 
 <details>
 <summary>Розв’язок</summary>
 
 ```powershell
 New-Item -ItemType Directory -Path "Домашнє\Квитанції"
-New-Item -ItemType File -Path "Домашнє\Квитанції\газ.pdf"
-New-Item -ItemType File -Path "Домашнє\Квитанції\світло.pdf"
-New-Item -ItemType File -Path "Домашнє\Квитанції\вода.pdf"
+Copy-Item -Path "Downloads\Квитанція_газ.pdf", "Downloads\Рахунок_листопад.pdf", "Downloads\Договір_оренди.pdf" -Destination "Домашнє\Квитанції"
 Copy-Item -Path "Домашнє" -Destination "Домашнє-резерв" -Recurse
 Get-ChildItem "Домашнє-резерв" -Recurse
 ```
@@ -78,7 +80,7 @@ Get-ChildItem "Домашнє-резерв" -Recurse
 
 </details>
 
-**Завдання 3.** Видаліть із папки `Домашнє-резерв\Квитанції` лише файли, назва яких починається на «с» або «в». Спершу перевірте команду з `-WhatIf`. *([уроки 5](05-perekhodymo-papkamy.md#3-що-лежить-у-папці-get-childitem) і [6](06-stvoryuyemo-kopiyuyemo-vydalyayemo.md#4-видаляємо-remove-item))*
+**Завдання 3.** Видаліть із папки `Домашнє-резерв\Квитанції` лише файли, назва яких починається на «К» або «Р». Спершу перевірте команду з `-WhatIf`. *([уроки 5](05-perekhodymo-papkamy.md#3-що-лежить-у-папці-get-childitem) і [6](06-stvoryuyemo-kopiyuyemo-vydalyayemo.md#4-видаляємо-remove-item))*
 
 <details>
 <summary>Підказка</summary>
@@ -91,11 +93,11 @@ Get-ChildItem "Домашнє-резерв" -Recurse
 <summary>Розв’язок</summary>
 
 ```powershell
-Remove-Item -Path "Домашнє-резерв\Квитанції\[св]*.pdf" -WhatIf
-Remove-Item -Path "Домашнє-резерв\Квитанції\[св]*.pdf"
+Remove-Item -Path "Домашнє-резерв\Квитанції\[КР]*.pdf" -WhatIf
+Remove-Item -Path "Домашнє-резерв\Квитанції\[КР]*.pdf"
 ```
 
-`-WhatIf` має показати лише `світло.pdf` і `вода.pdf`.
+`-WhatIf` має показати лише `Квитанція_газ.pdf` і `Рахунок_листопад.pdf`. `Договір_оренди.pdf` залишиться.
 
 </details>
 

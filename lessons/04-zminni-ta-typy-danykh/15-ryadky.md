@@ -1,6 +1,6 @@
 # Урок 15. Рядки
 
-⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 14](14-chysla-daty-tak-ni.md), папка `PS-Kurs`
+⏱ ~30 хв · Рівень: початковий · Потрібно: [урок 14](14-chysla-daty-tak-ni.md), [навчальні файли](../navchalni-faily.md)
 
 ## Що ви вмітимете після уроку
 
@@ -16,15 +16,24 @@
 
 ## Пояснення (~15 хв)
 
-**Підготовка.** Створіть навчальну папку з «фото» (порожні файли з назвами, як у телефоні):
+**Підготовка.** Фото з поїздки вже лежать серед [навчальних файлів](../navchalni-faily.md), у папці `Pictures\Карпати`: три файли з назвами, як у телефоні. Перейдіть у цю папку:
 
 ```powershell
-New-Item -ItemType Directory -Path "$HOME\PS-Kurs\Фото"
-Set-Location "$HOME\PS-Kurs\Фото"
-New-Item -ItemType File -Name "IMG_20260712_183455.jpg"
-New-Item -ItemType File -Name "IMG_20260712_190210.jpg"
-New-Item -ItemType File -Name "IMG_20260713_091544.jpg"
+Set-Location "$HOME\PS-Kurs\Lab\Pictures\Карпати"
+Get-ChildItem
 ```
+
+```text
+    Directory: C:\Users\Andrii\PS-Kurs\Lab\Pictures\Карпати
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        12.07.2026     12:30        4403200 IMG_20260712_183455.jpg
+-a----        12.07.2026     12:30        3993600 IMG_20260712_190210.jpg
+-a----        13.07.2026     12:30        5222400 IMG_20260713_091544.jpg
+```
+
+Якщо ви вже перейменовували ці фото, [створіть навчальні файли заново](../navchalni-faily.md#повернути-все-як-було).
 
 ### 1. Подвійні й одинарні лапки
 
@@ -52,7 +61,7 @@ $trip = "Карпати"
 Збережемо файли у змінну і складемо опис:
 
 ```powershell
-$photos = Get-ChildItem "$HOME\PS-Kurs\Фото" -Filter *.jpg
+$photos = Get-ChildItem "$HOME\PS-Kurs\Lab\Pictures\Карпати" -Filter *.jpg
 "У поїздці $trip зроблено $($photos.Count) фото"
 ```
 
@@ -200,16 +209,16 @@ IMG
 > Масове перейменування скасувати непросто. Спершу завжди запускайте команду з `-WhatIf` і перевіряйте нові назви.
 
 ```powershell
-Get-ChildItem "$HOME\PS-Kurs\Фото" -Filter "IMG_*.jpg" |
+Get-ChildItem "$HOME\PS-Kurs\Lab\Pictures\Карпати" -Filter "IMG_*.jpg" |
     Rename-Item -NewName { $_.Name -replace "IMG_", "Карпати_" } -WhatIf
 ```
 
 ```text
-What if: Performing the operation "Rename File" on target "Item: C:\Users\Andrii\PS-Kurs\Фото\IMG_20260712_183455.jpg Destination: C:\Users\Andrii\PS-Kurs\Фото\Карпати_20260712_183455.jpg".
+What if: Performing the operation "Rename File" on target "Item: C:\Users\Andrii\PS-Kurs\Lab\Pictures\Карпати\IMG_20260712_183455.jpg Destination: C:\Users\Andrii\PS-Kurs\Lab\Pictures\Карпати\Карпати_20260712_183455.jpg".
 ...
 ```
 
-Назви правильні? Запустіть без `-WhatIf` і перевірте результат: `Get-ChildItem "$HOME\PS-Kurs\Фото"`.
+Назви правильні? Запустіть без `-WhatIf` і перевірте результат: `Get-ChildItem "$HOME\PS-Kurs\Lab\Pictures\Карпати"`.
 
 ### 6. Багаторядковий текст: here-string
 
@@ -221,10 +230,10 @@ $description = @"
 Фото: $($photos.Count)
 Опис створено: $(Get-Date -Format "yyyy-MM-dd")
 "@
-Set-Content -Path "$HOME\PS-Kurs\Фото\опис.txt" -Value $description -Encoding UTF8
+Set-Content -Path "$HOME\PS-Kurs\Lab\Pictures\Карпати\опис.txt" -Value $description -Encoding UTF8
 ```
 
-Відкрийте файл (`notepad "$HOME\PS-Kurs\Фото\опис.txt"`) і перевірте результат.
+Відкрийте файл (`notepad "$HOME\PS-Kurs\Lab\Pictures\Карпати\опис.txt"`) і перевірте результат.
 
 ## Типові помилки
 
@@ -369,7 +378,7 @@ ________________
 
 ## Практика (~10 хв)
 
-Виконуйте завдання в папці `$HOME\PS-Kurs\Фото`.
+Виконуйте завдання в папці `$HOME\PS-Kurs\Lab\Pictures\Карпати`.
 
 **Завдання 1** (легке). Виведіть рядок на кшталт `Сьогодні 2026-11-25, Wednesday` для сьогоднішньої дати, де дата у форматі `yyyy-MM-dd`, а день тижня — властивість `DayOfWeek` (вона буде англійською, це нормально).
 
@@ -383,7 +392,7 @@ $today = Get-Date
 
 </details>
 
-**Завдання 2.** Для кожного фото в папці виведіть рядок `назва — розмір КБ`, де розмір у кілобайтах з одним знаком після коми. Порожні навчальні файли покажуть `0,0 КБ`. Щоб побачити реальні розміри, виконайте ту саму команду для папки `$HOME\Pictures`.
+**Завдання 2.** Для кожного фото в папці виведіть рядок `назва — розмір КБ`, де розмір у кілобайтах з одним знаком після коми.
 
 <details>
 <summary>Підказка</summary>
@@ -397,8 +406,18 @@ $today = Get-Date
 
 ```powershell
 Get-ChildItem -Filter *.jpg |
-    Select-Object @{ Name = "Фото"; Expression = { "{0} — {1:N1} КБ" -f $_.Name, ($_.Length / 1KB) } }
+    Select-Object @{ Name = "Photo"; Expression = { "{0} — {1:N1} КБ" -f $_.Name, ($_.Length / 1KB) } }
 ```
+
+```text
+Photo
+-----
+Карпати_20260712_183455.jpg — 4 300,0 КБ
+Карпати_20260712_190210.jpg — 3 900,0 КБ
+Карпати_20260713_091544.jpg — 5 100,0 КБ
+```
+
+Якщо ви не перейменовували фото в розділі 5, назви починатимуться з `IMG_`. Формат `N1` розділяє тисячі пробілом, як прийнято в українській мові.
 
 </details>
 
