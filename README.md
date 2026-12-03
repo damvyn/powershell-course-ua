@@ -54,13 +54,14 @@
 - [Урок 18. JSON і дані з інтернету](lessons/05-robota-z-danymy/18-json-i-dani-z-internetu.md)
 - [Урок 19. XML коротко](lessons/05-robota-z-danymy/19-xml-korotko.md)
 
-### Модуль 6. Скрипти *(готується)*
-- Урок 20. Перший скрипт
-- Урок 21. Умови
-- Урок 22. Цикли
-- Урок 23. Власні функції
-- Урок 24. Коли щось пішло не так
-- Урок 25. Модулі та профіль
+### Модуль 6. Скрипти
+- [Огляд модуля і підсумковий тест](lessons/06-skrypty/README.md)
+- [Урок 20. Перший скрипт](lessons/06-skrypty/20-pershyi-skrypt.md)
+- [Урок 21. Умови](lessons/06-skrypty/21-umovy.md)
+- [Урок 22. Цикли](lessons/06-skrypty/22-tsykly.md)
+- [Урок 23. Власні функції](lessons/06-skrypty/23-vlasni-funktsii.md)
+- [Урок 24. Коли щось пішло не так](lessons/06-skrypty/24-koly-shchos-pishlo-ne-tak.md)
+- [Урок 25. Модулі та профіль](lessons/06-skrypty/25-moduli-ta-profil.md)
 
 ### Модуль 7. Комп’ютер під контролем *(готується)*
 - Урок 26. Програми та служби

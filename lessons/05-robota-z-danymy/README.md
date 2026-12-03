@@ -124,4 +124,4 @@ Invoke-Item "$HOME\PS-Kurs\курси.csv"
 </details>
 
 ---
-[← Урок 19](19-xml-korotko.md) · [Зміст курсу](../../README.md)
+[← Урок 19](19-xml-korotko.md) · [Зміст курсу](../../README.md) · [Модуль 6. Скрипти →](../06-skrypty/20-pershyi-skrypt.md)
