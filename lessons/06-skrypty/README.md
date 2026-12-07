@@ -165,4 +165,4 @@ notepad $PROFILE
 </details>
 
 ---
-[← Урок 25](25-moduli-ta-profil.md) · [Зміст курсу](../../README.md)
+[← Урок 25](25-moduli-ta-profil.md) · [Зміст курсу](../../README.md) · [Модуль 7. Комп’ютер під контролем →](../07-kompyuter-pid-kontrolem/README.md)
