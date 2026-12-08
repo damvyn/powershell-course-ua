@@ -70,8 +70,9 @@
 - [Урок 28. Мережа та інтернет](lessons/07-kompyuter-pid-kontrolem/28-merezha-ta-internet.md)
 - [Урок 29. Запуск за розкладом](lessons/07-kompyuter-pid-kontrolem/29-zapusk-za-rozkladom.md)
 
-### Модуль 8. Віддалене керування (огляд) *(готується)*
-- Урок 30. Як PowerShell керує іншими комп’ютерами
+### Модуль 8. Віддалене керування (огляд)
+- [Огляд модуля](lessons/08-viddalene-keruvannya/README.md)
+- [Урок 30. Як PowerShell керує іншими комп’ютерами](lessons/08-viddalene-keruvannya/30-yak-powershell-keruye-inshymy-kompyuteramy.md)
 
 ### Модуль 9. Фінальний проєкт *(готується)*
 - Урок 31. Наводимо лад у «Завантаженнях»

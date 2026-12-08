@@ -148,4 +148,4 @@ Get-ScheduledTaskInfo -TaskName "PS-Kurs rates" | Select-Object LastRunTime, Las
 </details>
 
 ---
-[← Урок 29](29-zapusk-za-rozkladom.md) · [Зміст курсу](../../README.md)
+[← Урок 29](29-zapusk-za-rozkladom.md) · [Зміст курсу](../../README.md) · [Модуль 8. Віддалене керування →](../08-viddalene-keruvannya/README.md)
