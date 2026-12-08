@@ -97,7 +97,7 @@ foreach ($disk in Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3") {
 ```
 
 ```text
-C: розмір 237,5 ГБ, вільно 18,7 ГБ (8 %)
+C: розмір 237.5 ГБ, вільно 18.7 ГБ (8 %)
 WARNING: На диску C: вільно менше 10 %
 ```
 

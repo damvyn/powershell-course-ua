@@ -7,4 +7,4 @@
 | [30](30-yak-powershell-keruye-inshymy-kompyuteramy.md) | Як PowerShell керує іншими комп’ютерами | ~20 хв |
 
 ---
-[← Модуль 7](../07-kompyuter-pid-kontrolem/README.md) · [Зміст курсу](../../README.md)
+[← Модуль 7](../07-kompyuter-pid-kontrolem/README.md) · [Зміст курсу](../../README.md) · [Модуль 9. Фінальний проєкт →](../09-finalnyi-proekt/README.md)
