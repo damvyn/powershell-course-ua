@@ -63,11 +63,12 @@
 - [Урок 24. Коли щось пішло не так](lessons/06-skrypty/24-koly-shchos-pishlo-ne-tak.md)
 - [Урок 25. Модулі та профіль](lessons/06-skrypty/25-moduli-ta-profil.md)
 
-### Модуль 7. Комп’ютер під контролем *(готується)*
-- Урок 26. Програми та служби
-- Урок 27. Інформація про комп’ютер (CIM)
-- Урок 28. Мережа та інтернет
-- Урок 29. Запуск за розкладом
+### Модуль 7. Комп’ютер під контролем
+- [Огляд модуля і підсумковий тест](lessons/07-kompyuter-pid-kontrolem/README.md)
+- [Урок 26. Програми та служби](lessons/07-kompyuter-pid-kontrolem/26-prohramy-ta-sluzhby.md)
+- [Урок 27. Інформація про комп’ютер (CIM)](lessons/07-kompyuter-pid-kontrolem/27-informatsiya-pro-kompyuter.md)
+- [Урок 28. Мережа та інтернет](lessons/07-kompyuter-pid-kontrolem/28-merezha-ta-internet.md)
+- [Урок 29. Запуск за розкладом](lessons/07-kompyuter-pid-kontrolem/29-zapusk-za-rozkladom.md)
 
 ### Модуль 8. Віддалене керування (огляд) *(готується)*
 - Урок 30. Як PowerShell керує іншими комп’ютерами
