@@ -47,7 +47,7 @@ Microsoft Windows 11 Pro 10.0.26200 01.12.2026 8:15:42
 ```
 
 - `Caption` — назва системи. У вас може бути `Home` замість `Pro` або `Windows 10`;
-- `Version` — номер версії. Не дивуйтеся, що й у Windows 11 він починається з `10.0`: Windows 11 відрізняють за номером збірки, він від `22000` і вище;
+- `Version` — номер версії. Не дивуйтеся, що й у Windows 11 він починається з `10.0`: Windows 11 відрізняють за номером збірки, він від `22000` і вище. Ваш номер збірки, найімовірніше, буде іншим: він змінюється з великими оновленнями;
 - `LastBootUpTime` — коли комп’ютер востаннє запускався.
 
 Скільки комп’ютер працює без перезавантаження? Відніміть цю дату від поточної, як у [уроці 14](../04-zminni-ta-typy-danykh/14-chysla-daty-tak-ni.md#3-дати):
@@ -180,7 +180,7 @@ notepad "$HOME\PS-Kurs\паспорт.txt"
 Цей текст можна скопіювати в лист чи месенджер.
 
 > [!TIP]
-> У Windows PowerShell 5.1 є і готова команда `Get-ComputerInfo`, яка збирає сотні властивостей одразу. Але вона працює повільно, а більшість її рядків звичайному користувачеві не потрібні. Свій паспорт швидший і містить лише потрібне.
+> Є і готова команда `Get-ComputerInfo` (у Windows PowerShell 5.1 і в PowerShell 7), яка збирає сотні властивостей одразу. Але вона працює повільно, а більшість її рядків звичайному користувачеві не потрібні. Свій паспорт швидший і містить лише потрібне.
 
 ## Типові помилки
 
@@ -246,21 +246,19 @@ Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"
 
 ---
 
-### ❌ Скрипт з інтернету з `Get-WmiObject` у PowerShell 7
+### ❌ Стара команда `Get-WmiObject` з порад в інтернеті
 
 ```powershell
 Get-WmiObject Win32_OperatingSystem
 ```
 
-```text
-Get-WmiObject: The term 'Get-WmiObject' is not recognized as a name of a cmdlet, function, script file, or executable program.
-```
+**Що сталося:** у Windows PowerShell 5.1 команда працює. У PowerShell 7 на Windows вона теж спрацює, але помітно повільніше, а на Linux чи macOS — повідомить, що такої команди немає.
 
-**Чому:** `Get-WmiObject` — старша команда, яку ви часто побачите в порадах з інтернету. У Windows PowerShell 5.1 вона ще працює, а з PowerShell 7 її прибрали.
+**Чому:** `Get-WmiObject` — старша команда, яку ви часто побачите в порадах з інтернету. З PowerShell 7 її прибрали. На Windows PowerShell 7 тихо запускає для неї у фоні Windows PowerShell 5.1 (це називається *режим сумісності*) і передає звідти результат. Тому вона працює повільніше, а отримані об’єкти — лише копії, у яких немає методів.
 
 ### ✅ Правильно
 
-Замініть `Get-WmiObject` на `Get-CimInstance`: назва класу та сама, і така команда працює в обох версіях.
+Замініть `Get-WmiObject` на `Get-CimInstance`: назва класу та сама, і така команда швидко й однаково працює в обох версіях.
 
 ```powershell
 Get-CimInstance Win32_OperatingSystem
@@ -284,7 +282,7 @@ Get-CimInstance Win32_OperatingSystem
 2. Чому `FreePhysicalMemory` ділимо на `1MB`, щоб отримати гігабайти?
 3. Ви щовечора вимикаєте комп’ютер, а `LastBootUpTime` показує дату тижневої давнини. Чому?
 4. Що відбирає фільтр `"DriveType=3"`?
-5. Ви знайшли в інтернеті команду з `Get-WmiObject`. Як переписати її, щоб вона працювала і в PowerShell 7?
+5. Ви знайшли в інтернеті команду з `Get-WmiObject`. На що її краще замінити і чому?
 
 <details>
 <summary>Відповіді</summary>
@@ -293,7 +291,7 @@ Get-CimInstance Win32_OperatingSystem
 2. Вона в кілобайтах, а в гігабайті 1024 × 1024 = `1MB` кілобайтів.
 3. Через швидкий запуск: **Завершення роботи** не перезапускає Windows повністю, це робить лише **Перезавантаження**.
 4. Внутрішні жорсткі диски й SSD, без флешок і DVD.
-5. Замінити `Get-WmiObject` на `Get-CimInstance`, залишивши ту саму назву класу.
+5. На `Get-CimInstance` з тією самою назвою класу. `Get-WmiObject` прибрали з PowerShell 7: на Windows він там працює лише через повільний режим сумісності, а на інших системах його немає.
 
 </details>
 
@@ -323,7 +321,7 @@ $uptime = (Get-Date) - $os.LastBootUpTime
 # Заряд батареї
 $battery = Get-CimInstance Win32_Battery
 
-if ($battery.Count -eq 0) {
+if (-not $battery) {
     "Батареї немає"
 } elseif ($battery.EstimatedChargeRemaining -lt 20) {
     Write-Host "Заряд: $($battery.EstimatedChargeRemaining) %. Підключіть зарядку!" -ForegroundColor Red
@@ -332,7 +330,7 @@ if ($battery.Count -eq 0) {
 }
 ```
 
-Порожній результат — не помилка: просто пристроїв цього виду на комп’ютері немає.
+Порожній результат — не помилка: просто пристроїв цього виду на комп’ютері немає. `-not $battery` означає «якщо в змінній нічого немає». Перевірка `$battery.Count -eq 0` тут не підійде: у Windows PowerShell 5.1 в одного об’єкта `Get-CimInstance` немає властивості `Count`, і скрипт працював би лише випадково.
 
 </details>
 
@@ -378,6 +376,7 @@ $passport | Out-File $file
 - [Win32_BIOS](https://learn.microsoft.com/windows/win32/cimwin32prov/win32-bios)
 - [Win32_Battery](https://learn.microsoft.com/windows/win32/cimwin32prov/win32-battery)
 - [Differences between Windows PowerShell 5.1 and PowerShell 7.x](https://learn.microsoft.com/powershell/scripting/whats-new/differences-from-windows-powershell)
+- [about_Windows_PowerShell_Compatibility](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_windows_powershell_compatibility)
 
 ---
 [← Урок 26](26-prohramy-ta-sluzhby.md) · [Зміст курсу](../../README.md) · [Урок 28. Мережа та інтернет →](28-merezha-ta-internet.md)

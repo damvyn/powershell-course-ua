@@ -125,7 +125,7 @@ foreach ($file in Get-ChildItem $test -File) {
 
 ### 4. `ForEach-Object` у конвеєрі
 
-У [підготовці](#підготовка) ви вже бачили `ForEach-Object`. Це той самий цикл, тільки в конвеєрі: він отримує об’єкти по черзі, як `Where-Object` ([урок 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#1-where-object-і-_)), і поточний об’єкт лежить у `$_`.
+`ForEach-Object` — це той самий цикл, тільки в конвеєрі: він отримує об’єкти по черзі, як `Where-Object` ([урок 11](../03-obyekty-ta-konveyer/11-filtruyemo-dani.md#1-where-object-і-_)), і поточний об’єкт лежить у `$_`.
 
 ```powershell
 Get-ChildItem $test -Recurse -File | ForEach-Object { "$($_.Directory.Name)\$($_.Name)" }
@@ -140,7 +140,7 @@ Downloads\printer_driver.exe
 ...
 ```
 
-Сім файлів залишились у самій `Downloads`, решту розкладено по нових папках.
+Сім файлів залишились у самій `Downloads`, решту розкладено по нових папках. У PowerShell 7 порядок рядків може бути іншим: файли з українськими назвами там ідуть інакше.
 
 | | `foreach (...) { }` | `... \| ForEach-Object { }` |
 |---|---|---|

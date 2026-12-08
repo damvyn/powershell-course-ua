@@ -60,13 +60,15 @@ DNSServer            : 192.168.0.1
 Запам’ятайте адресу роутера: вона знадобиться на наступному кроці. Найчастіше це `192.168.0.1` або `192.168.1.1`. Щоб узяти її в змінну:
 
 ```powershell
-$gateway = (Get-NetIPConfiguration).IPv4DefaultGateway.NextHop
+$gateway = (Get-NetIPConfiguration).IPv4DefaultGateway.NextHop | Select-Object -First 1
 $gateway
 ```
 
 ```text
 192.168.0.1
 ```
+
+`Select-Object -First 1` тут на випадок, коли підключень кілька (наприклад, Wi-Fi і VPN): тоді роутерів теж буде кілька, а нам потрібна одна адреса.
 
 ### 3. Хто відповідає: `Test-Connection`
 
@@ -159,14 +161,15 @@ True
 ```powershell
 $url = "https://raw.githubusercontent.com/damvyn/powershell-course-ua/main/LICENSE"
 Invoke-WebRequest $url -OutFile "$HOME\PS-Kurs\licenziya.txt" -UseBasicParsing
-Get-Content "$HOME\PS-Kurs\licenziya.txt" -TotalCount 1
+Get-Content "$HOME\PS-Kurs\licenziya.txt" -TotalCount 2
 ```
 
 ```text
+
 Attribution-ShareAlike 4.0 International
 ```
 
-`-UseBasicParsing` потрібен у Windows PowerShell 5.1 з тієї самої причини, що й в [уроці 18](../05-robota-z-danymy/18-json-i-dani-z-internetu.md#-invoke-webrequest-просить-internet-explorer). Якщо все вдалося, `Invoke-WebRequest` нічого не виводить, тому ми одразу показали перший рядок завантаженого файлу.
+`-UseBasicParsing` потрібен у Windows PowerShell 5.1, щоб не з’являлося попередження про ризик виконання скриптів ([урок 18](../05-robota-z-danymy/18-json-i-dani-z-internetu.md#-invoke-webrequest-попереджає-про-ризик-виконання-скриптів)). Якщо все вдалося, `Invoke-WebRequest` нічого не виводить, тому ми одразу показали два перші рядки завантаженого файлу. Перший рядок ліцензії порожній, а назва ліцензії в другому.
 
 > [!WARNING]
 > Завантажуйте файли лише з адрес, яким довіряєте. Програми (`.exe`) і скрипти (`.ps1`) з невідомих сайтів можуть зашкодити комп’ютеру.
@@ -185,7 +188,7 @@ Test-Connection : Testing connection to computer 'microsoft.com' failed: Error d
 
 **Що сталося:** здається, що сайт не працює, хоча в браузері він відкривається.
 
-**Чому:** сервери Microsoft, як і багато інших, не відповідають на «пінг» з міркувань безпеки. Дивний текст «lack of resources» («нестача ресурсів») Windows PowerShell 5.1 показує, коли просто не дочекався відповіді.
+**Чому:** багато серверів не відповідають на «пінг» з міркувань безпеки або відповідають не завжди. У вас `microsoft.com` цілком може відповісти, але покладатися на це не варто. Дивний текст «lack of resources» («нестача ресурсів») Windows PowerShell 5.1 показує, коли просто не дочекався відповіді.
 
 ### ✅ Правильно
 
@@ -200,14 +203,16 @@ Test-NetConnection microsoft.com -Port 443
 ### ❌ Одруківка в назві сайту
 
 ```powershell
-Test-Connection gogle.com -Count 2
+Test-Connection gooogle-typo.invalid -Count 2
 ```
 
 ```text
-Test-Connection : Testing connection to computer 'gogle.com' failed: No such host is known
+Test-Connection : Testing connection to computer 'gooogle-typo.invalid' failed: No such host is known
 ```
 
-**Чому:** «No such host is known» — «такий сайт невідомий». Комп’ютер не знайшов адресу для цієї назви: у ній помилка або не працює пошук адрес (DNS).
+У PowerShell 7 текст інший: `Cannot resolve the target name.`
+
+**Чому:** «No such host is known» — «такий сайт невідомий». Ми навмисно взяли назву, якої точно немає. Зі «справжніми» одруківками буває по-різному: деякі з них, наприклад `gogle.com`, власники відомих сайтів купують, щоб перенаправляти до себе, і тоді помилки не буде. Комп’ютер не знайшов адресу для цієї назви: у ній помилка або не працює пошук адрес (DNS).
 
 ### ✅ Правильно
 
@@ -253,7 +258,7 @@ Invoke-WebRequest $url -OutFile "$HOME\PS-Kurs\Документи\licenziya.txt"
 1. Що означає `LinkSpeed` у `Get-NetAdapter`? Чи це швидкість інтернету?
 2. Де в результаті `Get-NetIPConfiguration` адреса роутера?
 3. Роутер і `8.8.8.8` відповідають, а `google.com` ні. Де проблема?
-4. Чому `Test-Connection microsoft.com` може повідомити про помилку, хоча сайт працює? Як перевірити правильно?
+4. Чому `Test-Connection` для сайту може повідомити про помилку, хоча сайт працює? Як перевірити правильно?
 5. Що повертає `Test-Connection` з параметром `-Quiet`?
 
 <details>
@@ -297,7 +302,7 @@ MyHome_5G 192.168.0.105 192.168.0.1
 
 ```powershell
 # Діагностика інтернету
-$gateway = (Get-NetIPConfiguration).IPv4DefaultGateway.NextHop
+$gateway = (Get-NetIPConfiguration).IPv4DefaultGateway.NextHop | Select-Object -First 1
 
 if ($gateway -eq $null) {
     Write-Host "Немає підключення до мережі. Під’єднайтеся до Wi-Fi або вставте кабель." -ForegroundColor Red

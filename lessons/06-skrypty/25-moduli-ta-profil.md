@@ -50,6 +50,8 @@ Version    Name           Repository   Description
 7.8.10     ImportExcel    PSGallery    PowerShell module to import/export Excel spreadsheets, without Excel...
 ```
 
+Номер версії у вас може бути новішим.
+
 > [!WARNING]
 > Модуль з PowerShell Gallery — це чужий код, який виконуватиметься з вашими правами. Встановлюйте лише відомі модулі. Перед встановленням відкрийте сторінку модуля на [powershellgallery.com](https://www.powershellgallery.com): у популярних модулів мільйони завантажень, зрозумілий опис і посилання на сайт проєкту. `ImportExcel` — один з найпопулярніших модулів галереї.
 
@@ -76,6 +78,8 @@ Import-Csv "$HOME\PS-Kurs\Lab\Documents\Фінанси\витрати.csv" | Exp
 Excel для створення файлу не потрібен. А прочитати `.xlsx` назад можна командою `Import-Excel "$HOME\PS-Kurs\витрати.xlsx"`.
 
 Модулі з галереї час від часу оновлюються. Оновити встановлений: `Update-Module ImportExcel`. Видалити: `Uninstall-Module ImportExcel`.
+
+> **PowerShell 7.4 і новіші:** поруч зі старими командами є нові з модуля PSResourceGet: `Install-PSResource ImportExcel`, `Update-PSResource`, `Uninstall-PSResource`. Вони встановлюють модулі лише для вас, без прав адміністратора. Старі команди з цього уроку теж працюють, тож у статтях ви побачите обидва варіанти.
 
 ### 3. Профіль: свої команди в кожному вікні
 
