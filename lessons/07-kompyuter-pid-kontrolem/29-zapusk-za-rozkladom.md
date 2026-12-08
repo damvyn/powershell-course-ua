@@ -223,6 +223,33 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
 Register-ScheduledTask -TaskName "PS-Kurs disk-log" -Action $action -Trigger $trigger -Settings $settings -Force
 ```
 
+---
+
+### ❌ Скрипт запускається вручну, а за розкладом ні
+
+`Get-ScheduledTaskInfo` показує:
+
+```text
+LastTaskResult : 1
+```
+
+**Що сталося:** `1` означає, що `powershell.exe` запустився, але скрипт завершився помилкою. Найчастіші причини:
+
+- політика виконання на цьому комп’ютері досі `Restricted` ([урок 20](../06-skrypty/20-pershyi-skrypt.md#3-запускаємо-скрипт)), і скрипти взагалі не запускаються;
+- у скрипті помилка, яку ви не бачите, бо вікно приховане.
+
+Буває й так, що скрипт «зависає» і `LastTaskResult` довго показує `267009`. Наприклад, `Invoke-WebRequest` без `-UseBasicParsing` чекає відповіді на попередження безпеки ([урок 18](../05-robota-z-danymy/18-json-i-dani-z-internetu.md#-invoke-webrequest-попереджає-про-ризик-виконання-скриптів)), але в прихованому вікні відповісти нікому.
+
+### ✅ Правильно
+
+Перш ніж ставити скрипт у розклад, запустіть його так само, як це робитиме Планувальник, але у звичайному вікні:
+
+```powershell
+powershell.exe -NoProfile -File "$HOME\PS-Kurs\Scripts\disk-log.ps1"
+```
+
+Тепер усі помилки й запитання ви побачите на екрані. Виправте їх, і тоді завдання за розкладом теж спрацює.
+
 ## Підсумок
 
 | Що | Як |

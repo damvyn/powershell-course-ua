@@ -198,31 +198,38 @@ Invoke-RestMethod : The remote name could not be resolved: 'bank.gov.u'
 
 ---
 
-### ❌ Invoke-WebRequest просить Internet Explorer
+### ❌ Invoke-WebRequest попереджає про ризик виконання скриптів
 
-Для завантаження звичайних сторінок і файлів є схожа команда `Invoke-WebRequest`. У Windows PowerShell 5.1 вона може завершитися так:
+Для завантаження звичайних сторінок і файлів є схожа команда `Invoke-WebRequest`. У Windows PowerShell 5.1 вона зупиняється і питає:
 
 ```powershell
 Invoke-WebRequest "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json"
 ```
 
 ```text
-Invoke-WebRequest : The response content cannot be parsed because the Internet Explorer engine is not available, or
-Internet Explorer's first-launch configuration is not complete. Specify the UseBasicParsing parameter and try again.
+Security Warning: Script Execution Risk
+Invoke-WebRequest parses the content of the web page. Script code in the web page might be run when the page is parsed.
+      RECOMMENDED ACTION:
+      Use the -UseBasicParsing switch to avoid script code execution.
+      Do you want to continue?
 ```
 
-**Чому:** у 5.1 `Invoke-WebRequest` за замовчуванням розбирає сторінку за допомогою Internet Explorer, якого в сучасній Windows немає або його жодного разу не запускали.
+Якщо натиснути **Enter**, команда скасується: за замовчуванням вибрано «Ні».
+
+**Чому:** без `-UseBasicParsing` Windows PowerShell 5.1 розбирає сторінку старим рушієм Internet Explorer, і під час цього можуть виконатися скрипти, вбудовані в сторінку. Після оновлення безпеки Windows від 9 грудня 2025 року PowerShell щоразу питає про це дозволу. На комп’ютерах без цього оновлення замість запитання може з’явитися стара помилка: «The response content cannot be parsed because the Internet Explorer engine is not available».
 
 ### ✅ Правильно
 
-Для даних (JSON) користуйтеся `Invoke-RestMethod`, йому Internet Explorer не потрібен. Якщо потрібен саме `Invoke-WebRequest`, додайте `-UseBasicParsing`, як і радить повідомлення:
+Не відповідайте «Так». Для даних (JSON) користуйтеся `Invoke-RestMethod`, а якщо потрібен саме `Invoke-WebRequest`, додавайте `-UseBasicParsing`, як і радить повідомлення:
 
 ```powershell
 Invoke-WebRequest "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json" -UseBasicParsing
 ```
 
+Так сторінка лише завантажується, без запуску її скриптів, і запитання не з’являється. Обійти запитання інакше, ніж через `-UseBasicParsing`, не можна. Тому в скриптах, особливо тих, що запускаються за розкладом у прихованому вікні ([урок 29](../07-kompyuter-pid-kontrolem/29-zapusk-za-rozkladom.md)), завжди пишіть `-UseBasicParsing`: інакше скрипт зупиниться на запитанні, на яке нікому відповісти.
+
 > [!NOTE]
-> **PowerShell 7** не використовує Internet Explorer, і `-UseBasicParsing` там нічого не змінює.
+> **PowerShell 7** завжди працює так, ніби вказано `-UseBasicParsing`, тому запитання там немає.
 
 ---
 
@@ -237,6 +244,8 @@ Cannot convert value "27.11.2026" to type "System.DateTime". Error: "String was 
 ```
 
 **Чому:** як ви пам’ятаєте з [уроку 14](../04-zminni-ta-typy-danykh/14-chysla-daty-tak-ni.md#3-дати), `[datetime]"..."` читає дату в порядку місяць.день.рік, а 27-го місяця не буває. Сайт віддає дату як текст у форматі `dd.MM.yyyy`, а не в `yyyy-MM-dd`.
+
+Добре, що тут виникла помилка. На початку місяця, коли день не більший за 12, помилки не буде, але дата мовчки вийде неправильна: з `"09.12.2026"` вийде 12 вересня замість 9 грудня (так само, як у [уроці 14](../04-zminni-ta-typy-danykh/14-chysla-daty-tak-ni.md#3-дати)). Тому скрипт, який учора працював без помилок, міг весь час рахувати неправильні дати.
 
 ### ✅ Правильно
 
@@ -266,7 +275,7 @@ Cannot convert value "27.11.2026" to type "System.DateTime". Error: "String was 
 2. Чому з курсом `rate` можна одразу рахувати, а з `Amount` з CSV-файлу — ні?
 3. Чому `Invoke-RestMethod ... | Where-Object ...` пропускає всі валюти?
 4. Навіщо `-Raw`, коли читаєте JSON-файл?
-5. Яка команда в Windows PowerShell 5.1 може вимагати `-UseBasicParsing`?
+5. Що дописати до `Invoke-WebRequest` у Windows PowerShell 5.1, щоб не з’являлося попередження «Script Execution Risk»?
 
 <details>
 <summary>Відповіді</summary>
@@ -275,7 +284,7 @@ Cannot convert value "27.11.2026" to type "System.DateTime". Error: "String was 
 2. JSON зберігає числа як числа, а CSV — усе як текст.
 3. `Invoke-RestMethod` передає конвеєром увесь список одним об’єктом. Треба спершу зберегти результат у змінну або взяти команду в дужки.
 4. Щоб отримати весь файл одним текстом, бо `ConvertFrom-Json` потрібен JSON цілком.
-5. `Invoke-WebRequest`.
+5. `-UseBasicParsing`. Тоді сторінка завантажується без запуску її скриптів.
 
 </details>
 

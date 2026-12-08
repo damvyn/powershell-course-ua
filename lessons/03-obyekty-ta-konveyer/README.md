@@ -28,7 +28,7 @@
 Get-ChildItem | Select-Object -First 5 | Sort-Object LastWriteTime
 ```
 
-**4.** Після цієї команди в папці з’явився файл `1GB`, а на екрані порожньо. Що сталося? *([урок 11](11-filtruyemo-dani.md#2-оператори-порівняння))*
+**4.** Після цієї команди в папці з’явився файл `1073741824`, а на екрані порожньо. Що сталося? *([урок 11](11-filtruyemo-dani.md#2-оператори-порівняння))*
 
 ```powershell
 Get-ChildItem -Recurse | Where-Object { $_.Length > 1GB }
@@ -46,7 +46,7 @@ Get-ChildItem $HOME\PS-Kurs\Lab\Downloads -File | Format-Table Name, Length | Me
 1. `Get-Date | Get-Member -MemberType Method`.
 2. Опис методу (`OverloadDefinitions`), а не дату: метод викликано без дужок і без значення. Правильно, наприклад, `(Get-Date).AddMonths(1)`.
 3. Порядок команд: спочатку взято 5 перших файлів за абеткою, а потім відсортовано лише їх. Правильно: `Get-ChildItem | Sort-Object LastWriteTime | Select-Object -First 5`.
-4. `>` — це запис у файл, а не «більше». Розміри записалися у файл `1GB`, а фільтр нічого не пропустив. Правильно: `-gt 1GB`.
+4. `>` — це запис у файл, а не «більше». PowerShell перетворив `1GB` на число байтів (`1073741824`) і записував розміри файлів у файл з такою назвою, а фільтр нічого не пропустив. Правильно: `-gt 1GB`, а випадковий файл видалити: `Remove-Item .\1073741824`.
 5. `Format-Table` перетворив файли на службові об’єкти для екрана, у яких немає `Length`. `Format-Table` ставлять лише в кінець: `Get-ChildItem $HOME\PS-Kurs\Lab\Downloads -File | Measure-Object Length -Sum`.
 
 </details>
